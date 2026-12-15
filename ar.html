@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική: μοντέλο σε AR</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+body{margin:0;font:16px/1.5 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px}
+h1{font-size:18px;margin:0}
+p{margin:10px 16px;color:#657982}
+model-viewer{width:100%;height:70vh;background:linear-gradient(#e7eff4,#c9d7df)}
+#arbtn{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);font:600 17px system-ui,sans-serif;padding:14px 26px;border:0;border-radius:12px;background:#C62828;color:#fff;box-shadow:0 2px 8px #0004}
+.no{margin:10px 16px;color:#C62828;font-weight:600;display:none}
+a{color:#246CA1}
+</style>
+</head>
+<body>
+<header><h1 id="t">Στατική</h1></header>
+<model-viewer id="mv" camera-controls touch-action="pan-y" ar ar-modes="scene-viewer webxr quick-look" ar-scale="auto" shadow-intensity="0.8" exposure="1.05" camera-orbit="35deg 65deg auto">
+  <button slot="ar-button" id="arbtn">Δες το σε AR</button>
+</model-viewer>
+<p class="no" id="no">Η συσκευή δεν υποστηρίζει AR. Περιέστρεψε το μοντέλο με το δάχτυλο.</p>
+<p>Πάτησε «Δες το σε AR» και στόχευσε το κινητό σε ένα θρανίο ή στο πάτωμα. Με δύο δάχτυλα αλλάζεις μέγεθος και περιστρέφεις. <a href="./">Όλα τα μοντέλα</a></p>
+<script>
+const NAMES={ex71:"Παράδειγμα 7.1",ex72:"Παράδειγμα 7.2",ex73:"Παράδειγμα 7.3",ex74:"Παράδειγμα 7.4",ex75:"Παράδειγμα 7.5",ex76:"Παράδειγμα 7.6",exam:"Θέμα εξετάσεων 7.Θ1"};
+const m=(new URLSearchParams(location.search).get("m")||"ex73_model").replace(/[^a-z0-9_]/gi,"");
+const [ex,kind]=m.split("_");
+document.getElementById("t").textContent=(NAMES[ex]||"Στατική")+(kind==="fbd"?": διάγραμμα ελευθέρου σώματος":": φορέας");
+const mv=document.getElementById("mv");
+mv.src="models/"+m+".glb";
+mv.addEventListener("load",()=>{if(!mv.canActivateAR)document.getElementById("no").style.display="block";});
+</script>
+</body>
+</html>
