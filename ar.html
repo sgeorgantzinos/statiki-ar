@@ -3,34 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Στατική: μοντέλο σε AR</title>
+<title>Στατική: μοντέλο 3Δ και AR</title>
 <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <style>
+*{box-sizing:border-box}
 body{margin:0;font:16px/1.5 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
-header{background:#173448;color:#fff;padding:14px 16px}
+header{background:#173448;color:#fff;padding:12px 14px}
 h1{font-size:18px;margin:0}
-p{margin:10px 16px;color:#657982}
-model-viewer{width:100%;height:70vh;background:linear-gradient(#e7eff4,#c9d7df)}
-#arbtn{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);font:600 17px system-ui,sans-serif;padding:14px 26px;border:0;border-radius:12px;background:#C62828;color:#fff;box-shadow:0 2px 8px #0004}
-.no{margin:10px 16px;color:#C62828;font-weight:600;display:none}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#DCE8EF;align-items:center}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid #9fb6c3;background:#fff;color:#173448;flex:1 1 180px}
+.seg{display:flex;border-radius:10px;overflow:hidden;border:1px solid #173448}
+.seg button{font:600 15px system-ui,sans-serif;padding:8px 14px;border:0;background:#fff;color:#173448}
+.seg button.on{background:#173448;color:#fff}
+.wrap{position:relative}
+model-viewer{width:100%;height:68vh;background:linear-gradient(#e7eff4,#c9d7df);--poster-color:transparent}
+.tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+.tools button{width:44px;height:44px;border-radius:50%;border:0;background:#fffd;color:#173448;font:700 20px system-ui;box-shadow:0 1px 4px #0003}
+#arbtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:600 17px system-ui,sans-serif;padding:13px 24px;border:0;border-radius:12px;background:#C62828;color:#fff;box-shadow:0 2px 8px #0004}
+.hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#173448d9;color:#fff;padding:6px 12px;border-radius:20px;font-size:14px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.no{margin:10px 14px;color:#C62828;font-weight:600;display:none}
+p{margin:10px 14px;color:#657982}
 a{color:#246CA1}
 </style>
 </head>
 <body>
 <header><h1 id="t">Στατική</h1></header>
-<model-viewer id="mv" camera-controls touch-action="pan-y" ar ar-modes="scene-viewer webxr quick-look" ar-scale="auto" shadow-intensity="0.8" exposure="1.05" camera-orbit="35deg 65deg auto">
+<div class="bar">
+  <select id="sel" aria-label="Παράδειγμα"></select>
+  <div class="seg"><button id="bm" class="on">Φορέας</button><button id="bf">ΔΕΣ</button></div>
+</div>
+<div class="wrap">
+<model-viewer id="mv" camera-controls touch-action="none" auto-rotate auto-rotate-delay="0" rotation-per-second="20deg"
+  interaction-prompt="auto" ar ar-modes="scene-viewer webxr quick-look" ar-scale="auto"
+  shadow-intensity="0.8" exposure="1.05" camera-orbit="35deg 65deg auto" min-camera-orbit="auto auto 5%" max-camera-orbit="auto auto 400%">
   <button slot="ar-button" id="arbtn">Δες το σε AR</button>
 </model-viewer>
-<p class="no" id="no">Η συσκευή δεν υποστηρίζει AR. Περιέστρεψε το μοντέλο με το δάχτυλο.</p>
-<p>Πάτησε «Δες το σε AR» και στόχευσε το κινητό σε ένα θρανίο ή στο πάτωμα. Με δύο δάχτυλα αλλάζεις μέγεθος και περιστρέφεις. <a href="./">Όλα τα μοντέλα</a></p>
+<div class="hint" id="hint">Σύρε για περιστροφή · δύο δάχτυλα για ζουμ</div>
+<div class="tools">
+  <button id="rot" title="Αυτόματη περιστροφή">⟳</button>
+  <button id="zin" title="Μεγέθυνση">+</button>
+  <button id="zout" title="Σμίκρυνση">−</button>
+  <button id="rst" title="Αρχική θέση">⌂</button>
+</div>
+</div>
+<p class="no" id="no">Αυτή η συσκευή ή ο browser δεν ανοίγει AR. Το μοντέλο περιστρέφεται κανονικά με το δάχτυλο.</p>
+<p>Διάλεξε παράδειγμα και πάτησε «Φορέας» ή «ΔΕΣ». Σύρε με ένα δάχτυλο για να το γυρίσεις, με δύο για ζουμ και μετακίνηση. Το «Δες το σε AR» το τοποθετεί πάνω στο θρανίο. <a href="./">Όλα τα μοντέλα</a></p>
 <script>
-const NAMES={ex71:"Παράδειγμα 7.1",ex72:"Παράδειγμα 7.2",ex73:"Παράδειγμα 7.3",ex74:"Παράδειγμα 7.4",ex75:"Παράδειγμα 7.5",ex76:"Παράδειγμα 7.6",exam:"Θέμα εξετάσεων 7.Θ1"};
-const m=(new URLSearchParams(location.search).get("m")||"ex73_model").replace(/[^a-z0-9_]/gi,"");
-const [ex,kind]=m.split("_");
-document.getElementById("t").textContent=(NAMES[ex]||"Στατική")+(kind==="fbd"?": διάγραμμα ελευθέρου σώματος":": φορέας");
-const mv=document.getElementById("mv");
-mv.src="models/"+m+".glb";
-mv.addEventListener("load",()=>{if(!mv.canActivateAR)document.getElementById("no").style.display="block";});
+const LIST=[["ex71","Παράδειγμα 7.1"],["ex72","Παράδειγμα 7.2"],["ex73","Παράδειγμα 7.3"],["ex74","Παράδειγμα 7.4"],["ex75","Παράδειγμα 7.5"],["ex76","Παράδειγμα 7.6"],["exam","Θέμα εξετάσεων 7.Θ1"]];
+const NAMES=Object.fromEntries(LIST);
+const q=new URLSearchParams(location.search);
+let [ex,kind]=(q.get("m")||"ex73_model").replace(/[^a-z0-9_]/gi,"").split("_");
+if(!NAMES[ex])ex="ex73"; if(kind!=="fbd")kind="model";
+const mv=document.getElementById("mv"),sel=document.getElementById("sel"),bm=document.getElementById("bm"),bf=document.getElementById("bf"),hint=document.getElementById("hint");
+for(const [k,n] of LIST){const o=document.createElement("option");o.value=k;o.textContent=n;sel.appendChild(o);}
+function show(){
+  sel.value=ex; bm.classList.toggle("on",kind==="model"); bf.classList.toggle("on",kind==="fbd");
+  document.getElementById("t").textContent=NAMES[ex]+(kind==="fbd"?": διάγραμμα ελευθέρου σώματος":": φορέας");
+  mv.src="models/"+ex+"_"+kind+".glb";
+  history.replaceState(null,"","?m="+ex+"_"+kind);
+}
+sel.onchange=()=>{ex=sel.value;show();};
+bm.onclick=()=>{kind="model";show();};
+bf.onclick=()=>{kind="fbd";show();};
+document.getElementById("rot").onclick=()=>{mv.autoRotate=!mv.autoRotate;};
+document.getElementById("rst").onclick=()=>{mv.cameraOrbit="35deg 65deg auto";mv.cameraTarget="auto auto auto";mv.fieldOfView="auto";};
+function zoom(f){const o=mv.getCameraOrbit();mv.cameraOrbit=`${o.theta}rad ${o.phi}rad ${o.radius*f}m`;}
+document.getElementById("zin").onclick=()=>zoom(0.8);
+document.getElementById("zout").onclick=()=>zoom(1.25);
+mv.addEventListener("camera-change",e=>{if(e.detail.source==="user"){mv.autoRotate=false;hint.style.opacity=0;}});
+setTimeout(()=>hint.style.opacity=0,6000);
+mv.addEventListener("load",()=>{document.getElementById("no").style.display=mv.canActivateAR?"none":"block";});
+show();
 </script>
 </body>
 </html>
