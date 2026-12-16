@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 8: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary{font-weight:600;cursor:pointer;color:#2E7D32}
+.models a.ar{margin-right:4px}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 8: Κέντρα βάρους και κεντροειδή</h1></header>
+<main>
+<p>Ζωντανά σχήματα για την πλάκα με οπή και το θυρόφραγμα, ο κώδικας του κεφαλαίου στον browser και το σύνθετο σώμα του Παραδείγματος 8.6 σε AR.</p>
+<p><a class="ar" href="ar.html?m=body8_model">Το σώμα του Παραδείγματος 8.6 σε AR</a> <a class="ar" href="ar.html?m=body8_fbd">με το βάρος στο G</a></p>
+<h2 id="composite">Παράδειγμα 8.4: μετακίνησε την οπή</h2>
+<p>Ορθογώνιο 240 × 160 mm και τρίγωνο 120 × 160 mm με κυκλική οπή. Το κόκκινο σημείο είναι το κεντροειδές C· το γκρι είναι το κεντροειδές χωρίς την οπή.</p>
+<label>κέντρο οπής x = <b id="hxv"></b> mm</label><input type="range" id="hx" min="40" max="280" step="1" value="80">
+<label>κέντρο οπής y = <b id="hyv"></b> mm</label><input type="range" id="hy" min="20" max="140" step="1" value="80">
+<label>ακτίνα r = <b id="hrv"></b> mm</label><input type="range" id="hr" min="0" max="70" step="1" value="40">
+<canvas id="cp" width="720" height="380"></canvas>
+<div class="res" id="pr"></div>
+<h2 id="gate">Παράδειγμα 8.9: θυρόφραγμα με ρυθμιζόμενη στάθμη</h2>
+<p>Θύρα ύψους 3 m και πλάτους 2 m, με άρθρωση στο A (πάνω) και στοπ στο B (κάτω). Η στάθμη μετριέται από το B· στο βιβλίο είναι 4 m.</p>
+<label>στάθμη πάνω από το B: <b id="Hv"></b> m</label><input type="range" id="Hs" min="0" max="6" step="0.05" value="4">
+<canvas id="cg" width="720" height="400"></canvas>
+<div class="res" id="gr"></div>
+<h2 id="code">Κεντροειδή με πίνακα και με τον κανόνα του Simpson</h2>
+<textarea id="c1" rows="38"># Κεφ. 8: κεντροειδή με τον υπολογιστή
+import math
+
+# 1. Σύνθετη επιφάνεια με πίνακα (Παράδειγμα 8.4): (A, x~, y~), οπές με A &lt; 0
+parts = [(240 * 160, 120, 80),                 # ορθογώνιο
+         (120 * 160 / 2, 240 + 120 / 3, 160 / 3),  # τρίγωνο
+         (-math.pi * 40**2, 80, 80)]           # οπή
+A = sum(a for a, _, _ in parts)
+xb = sum(a * x for a, x, _ in parts) / A
+yb = sum(a * y for a, _, y in parts) / A
+print(f&quot;Παρ. 8.4: A = {A:.0f} mm2, x = {xb:.2f} mm, y = {yb:.2f} mm&quot;)
+
+# 2. Κανόνας Simpson για μετρημένη καμπύλη y(x), n άρτιο
+def simpson(f, h):
+    n = len(f) - 1
+    return h / 3 * (f[0] + f[-1] + 4 * sum(f[1:n:2]) + 2 * sum(f[2:n:2]))
+
+def centroid(xs, ys):
+    h = xs[1] - xs[0]
+    A = simpson(ys, h)
+    Qy = simpson([x * y for x, y in zip(xs, ys)], h)       # ∫ x y dx
+    Qx = simpson([y * y / 2 for y in ys], h)                # ∫ y^2/2 dx
+    return A, Qy / A, Qx / A
+
+# έλεγχος με το Παράδειγμα 8.1 (y = x^2, 0..2): ακριβές 2,667 / 1,5 / 1,2
+for n in (4, 8, 16):
+    xs = [2 * i / n for i in range(n + 1)]
+    A, xc, yc = centroid(xs, [x * x for x in xs])
+    print(f&quot;y=x^2, n={n:2d}: A = {A:.4f}, x = {xc:.4f}, y = {yc:.4f}&quot;)
+
+# 3. Διατομή ρέματος από μετρήσεις βάθους κάθε 1 m (m)
+xs = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+d = [0, 0.8, 1.5, 1.9, 2.1, 2.0, 1.6, 0.9, 0]
+A, xc, yc = centroid(xs, d)
+print(f&quot;Ρέμα: A = {A:.3f} m2, x = {xc:.3f} m, βάθος κεντροειδούς = {yc:.3f} m&quot;)
+print(f&quot;Υδροστατική δύναμη σε φράγμα 1 m πάχους: F = 9,81*{yc:.3f}*{A:.3f} = {9.81 * yc * A:.2f} kN&quot;)
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+</main>
+<script>
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
+function arr(cx,x1,y1,x2,y2,c,w){cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
+ const a=Math.atan2(y2-y1,x2-x1),h=10;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));cx.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));cx.fill();}
+function lab(cx,t,x,y,c){cx.fillStyle=c;cx.font="14px system-ui";cx.fillText(t,x,y);}
+// πλάκα με οπή
+const cp=document.getElementById("cp"),xp=cp.getContext("2d");
+function insideTri(x,y){return x>=240&&x<=360&&y>=0&&y<=160*(360-x)/120;}
+function plate(){
+ const hx=+document.getElementById("hx").value,hy=+document.getElementById("hy").value;let r=+document.getElementById("hr").value;
+ hxv.textContent=hx;hyv.textContent=hy;hrv.textContent=r;
+ // η οπή πρέπει να είναι μέσα στην πλάκα: έλεγχος δειγμάτων στο περίγραμμα
+ let ok=true;for(let t=0;t<64;t++){const x=hx+r*Math.cos(t/64*2*Math.PI),y=hy+r*Math.sin(t/64*2*Math.PI);if(!((x>=0&&x<=240&&y>=0&&y<=160)||insideTri(x,y)))ok=false;}
+ const P=[[38400,120,80],[9600,280,160/3]];if(ok&&r>0)P.push([-Math.PI*r*r,hx,hy]);
+ const A=P.reduce((s,p)=>s+p[0],0),X=P.reduce((s,p)=>s+p[0]*p[1],0)/A,Y=P.reduce((s,p)=>s+p[0]*p[2],0)/A;
+ const X0=(38400*120+9600*280)/48000,Y0=(38400*80+9600*160/3)/48000;
+ xp.clearRect(0,0,720,380);const k=1.6,ox=60,oy=330,Q=(x,y)=>[ox+k*x,oy-k*y];
+ xp.beginPath();[[0,0],[360,0],[240,160],[0,160]].forEach((p,i)=>{const q=Q(...p);i?xp.lineTo(...q):xp.moveTo(...q);});xp.closePath();
+ xp.fillStyle="#DCE8EF";xp.fill();xp.strokeStyle="#173448";xp.lineWidth=2;xp.stroke();
+ if(r>0){const q=Q(hx,hy);xp.beginPath();xp.arc(q[0],q[1],k*r,0,7);xp.fillStyle="#fff";xp.fill();xp.strokeStyle=ok?"#173448":"#C62828";xp.stroke();}
+ let q=Q(X0,Y0);xp.fillStyle="#9aa7b0";xp.beginPath();xp.arc(q[0],q[1],5,0,7);xp.fill();
+ q=Q(X,Y);xp.fillStyle="#C62828";xp.beginPath();xp.arc(q[0],q[1],6,0,7);xp.fill();lab(xp,"C",q[0]+8,q[1]-6,"#C62828");
+ pr.innerHTML=ok?`A = ${A.toFixed(0)} mm² · x̄ = ${f2(X)} mm · ȳ = ${f2(Y)} mm`:"<span style='color:#C62828'>Η οπή βγαίνει έξω από την πλάκα: μίκρυνε την ακτίνα ή μετακίνησέ την.</span>";
+}
+["hx","hy","hr"].forEach(i=>document.getElementById(i).oninput=plate);plate();
+// θυρόφραγμα
+const cg=document.getElementById("cg"),xg=cg.getContext("2d");
+function gate(){
+ const H=+Hs.value;Hv.textContent=f2(H);const g=9.81,b=2,n=300;let F=0,M=0;
+ for(let i=0;i<n;i++){const y=(i+.5)*3/n,w=g*Math.max(0,H-y)*b;F+=w*3/n;M+=w*(3-y)*3/n;}
+ const B=M/3,A=F-B,d=F>0?M/F:0;
+ xg.clearRect(0,0,720,400);const k=55,ox=360,oy=360,Y=y=>oy-k*y;
+ xg.fillStyle="#cfe0f2";if(H>0)xg.fillRect(60,Y(H),ox-60,k*H);xg.strokeStyle="#246CA1";xg.lineWidth=2;if(H>0){xg.beginPath();xg.moveTo(60,Y(H));xg.lineTo(ox,Y(H));xg.stroke();}
+ xg.fillStyle="#9aa7b0";xg.fillRect(ox,Y(6.3),10,k*(6.3-3));xg.fillRect(40,oy,ox+40,8);
+ xg.strokeStyle="#173448";xg.lineWidth=5;xg.beginPath();xg.moveTo(ox+3,Y(0));xg.lineTo(ox+3,Y(3));xg.stroke();
+ xg.fillStyle="#fff";xg.beginPath();xg.arc(ox+3,Y(3),6,0,7);xg.fill();xg.lineWidth=2;xg.stroke();lab(xg,"A",ox+14,Y(3)+5,"#173448");lab(xg,"B",ox+14,Y(0)-4,"#173448");
+ const sc=1.6;for(let y=.15;y<3;y+=.3){const w=g*Math.max(0,H-y)*b;if(w>.5)arr(xg,ox-w*sc,Y(y),ox,Y(y),"#C62828",1.5);}
+ if(F>0){arr(xg,ox-190,Y(3-d),ox-1,Y(3-d),"#8E1B1B",3.5);lab(xg,"F = "+f2(F)+" kN",ox-300,Y(3-d)+5,"#8E1B1B");}
+ gr.innerHTML=`F = ${f2(F)} kN · σε ${f2(d)} m κάτω από το A · A = ${f2(A)} kN · B (στοπ) = ${f2(B)} kN`+(H<3?" <span style='color:#657982'>(η θύρα βρέχεται εν μέρει)</span>":"");
+}
+Hs.oninput=gate;gate();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py){ py=await loadPyodide(); }
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
