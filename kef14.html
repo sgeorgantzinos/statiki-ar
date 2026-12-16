@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 14: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary{font-weight:600;cursor:pointer;color:#2E7D32}
+.models a.ar{margin-right:4px}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 14: Τριβή</h1></header>
+<main>
+<p>Ολίσθηση ή ανατροπή με δεδομένα που αλλάζεις, κεκλιμένο επίπεδο με τον κώνο τριβής, σχοινί σε δέστρα, κοχλίας και ο κώδικας του κεφαλαίου στον browser.</p>
+<p><a class="ar" href="ar.html?m=wedge14_model">Η σφήνα του Παρ. 14.5 σε AR</a> <a class="ar" href="ar.html?m=wedge14_fbd">με τις δυνάμεις</a></p>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+<h2 id="slide">Ολίσθηση ή ανατροπή;</h2>
+<p>Η ντουλάπα του Παραδείγματος 14.3. Σύρε το ύψος της P: κάτω από το κρίσιμο ύψος ολισθαίνει, πάνω από αυτό ανατρέπεται. Η μπλε κουκκίδα δείχνει πού βρίσκεται η N τη στιγμή που ξεκινά η κίνηση.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (N)</b><input id="sW" type="number" value="800"><b>μ<sub>s</sub></b><input id="sm" type="number" value="0.4" step="0.05">
+<b>πλάτος b (m)</b><input id="sb" type="number" value="0.6" step="0.1"><b>ύψος H (m)</b><input id="sH" type="number" value="1.8" step="0.1"></div>
+<label>ύψος της P: <b id="shv"></b></label><input type="range" id="sh" min="0.05" max="3" step="0.05" value="1.2">
+<canvas id="cs" width="720" height="360"></canvas>
+<div class="res" id="sr"></div>
+<h2 id="incl">Κεκλιμένο επίπεδο και κώνος τριβής</h2>
+<p>Το σώμα του Παραδείγματος 14.2 με οριζόντια P. Άλλαξε την κλίση και τον συντελεστή: η πορτοκαλί περιοχή είναι ο κώνος τριβής. Όσο η συνισταμένη R μένει μέσα του, το σώμα ισορροπεί.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (N)</b><input id="iW" type="number" value="200"><b>μ<sub>s</sub></b><input id="im" type="number" value="0.25" step="0.05"><b>θ (°)</b><input id="it" type="number" value="25"><b>P (N)</b><input id="iP" type="number" value="100"></div>
+<canvas id="ci" width="720" height="330"></canvas>
+<div class="res" id="ir"></div>
+<h2 id="belt">Σχοινί σε δέστρα</h2>
+<p>Παράδειγμα 14.7: T<sub>2</sub> = T<sub>1</sub> e<sup>μβ</sup>. Πρόσθεσε στροφές και δες πόσο μικρή γίνεται η δύναμη που κρατά το πλοίο.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>T<sub>2</sub> (N)</b><input id="bT" type="number" value="2000"><b>μ<sub>s</sub></b><input id="bm" type="number" value="0.3" step="0.05"></div>
+<label>στροφές: <b id="bnv"></b></label><input type="range" id="bn" min="0.25" max="4" step="0.25" value="1.5">
+<canvas id="cbl" width="720" height="260"></canvas>
+<div class="res" id="br"></div>
+<h2 id="screw">Κοχλίας: δύναμη, απόδοση, αυτοσυγκράτηση</h2>
+<p>Ο γρύλος του Παραδείγματος 14.6. Μεγάλωσε την πρόοδο: η απόδοση ανεβαίνει, αλλά κάποια στιγμή ο κοχλίας παύει να κρατά το φορτίο μόνος του.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (kN)</b><input id="kW" type="number" value="20"><b>r (mm)</b><input id="kr" type="number" value="10"><b>μ<sub>s</sub></b><input id="km" type="number" value="0.2" step="0.05"><b>μοχλός (mm)</b><input id="ka" type="number" value="300"></div>
+<label>πρόοδος l: <b id="klv"></b></label><input type="range" id="kl" min="1" max="40" step="0.5" value="4">
+<div class="res" id="kr2"></div>
+<h2 id="exam">Θέματα εξετάσεων: η λύση βήμα βήμα</h2>
+<details open><summary>Θέμα 14.Θ1 · δύο σώματα και σχοινί υπό γωνία</summary>
+<p>1. ΔΕΣ: το B κινείται δεξιά· η τριβή στο A είναι προς τα δεξιά, στο B προς τα αριστερά, όπως και η τριβή του δαπέδου.<br>2. Σώμα A: 0,3N<sub>A</sub> = T cos30°, N<sub>A</sub> + T sin30° = 300 → N<sub>A</sub> = 255,7 N, T = 88,6 N.<br>3. Σώμα B: N<sub>B</sub> = 755,7 N, F<sub>B</sub> = 151,1 N → P = 76,7 + 151,1 = 227,9 N.<br>4. Με οριζόντιο σχοινί θα χρειαζόταν 250 N: η γωνία σηκώνει λίγο το A.</p></details>
+<details open><summary>Θέμα 14.Θ2 · πέδη ταινίας</summary>
+<p>1. T<sub>1</sub> = T<sub>2</sub> e<sup>μβ</sup>, (T<sub>1</sub> − T<sub>2</sub>) r = M.<br>2. e<sup>0,35·4,712</sup> = 5,204 → T<sub>2</sub> = 285,5 N, T<sub>1</sub> = 1485,5 N.<br>3. Μοχλός: P · 0,8 = T<sub>2</sub> · 0,12 → P = 42,8 N.<br>4. Με αντίθετη φορά ροπής το σφιχτό άκρο πάει στον μοχλό: P = 222,8 N, πέντε φορές περισσότερο.</p></details>
+<h2 id="code">Ο κώδικας του κεφαλαίου</h2>
+<p>Όλες οι δυνατές κινήσεις του Παραδείγματος 14.11, και οι υπολογισμοί κοχλία και δέστρας:</p>
+<textarea id="c1" rows="30"># Κεφ. 14: τριβή — έλεγχος όλων των πιθανών κινήσεων και επιλογή της πρώτης που συμβαίνει
+from math import pi, exp, atan, tan, degrees
+
+# Παράδειγμα 14.11: A (400 N, 0,3 x 0,6 m) πάνω στο B (600 N), P στην κορυφή του A
+WA, WB, b, h = 400.0, 600.0, 0.3, 0.6
+mu_AB, mu_fl = 0.4, 0.15
+cases = {
+    &quot;ολίσθηση A πάνω στο B&quot;:   mu_AB * WA,          # B ακίνητο
+    &quot;ολίσθηση A+B στο δάπεδο&quot;: mu_fl * (WA + WB),   # A, B μαζί
+    &quot;ανατροπή του A&quot;:          WA * (b / 2) / h,    # N_A στην ακμή, ΣM = 0
+}
+for name, P in cases.items():
+    print(f&quot;{name:26s} P = {P:6.1f} N&quot;)
+first = min(cases, key=cases.get)
+print(&quot;Συμβαίνει πρώτα:&quot;, first, f&quot;(P = {cases[first]:.1f} N)&quot;)
+
+# Έλεγχος: για την P αυτή οι άλλες επιφάνειες δεν φτάνουν το όριο
+P = cases[first]
+print(f&quot;τριβή A-B: {P:.1f} &lt;= {mu_AB*WA:.1f} N,  δάπεδο: {P:.1f} &lt;= {mu_fl*(WA+WB):.1f} N&quot;)
+
+# Κοχλίας (Παράδειγμα 14.6) και ιμάντας (Παράδειγμα 14.7)
+W, r, l, mu, arm = 20e3, 0.010, 0.004, 0.2, 0.3
+th, phi = atan(l / (2 * pi * r)), atan(mu)
+print(f&quot;κοχλίας: θ = {degrees(th):.2f}°, φ = {degrees(phi):.2f}°, &quot;
+      f&quot;F_ανύψ = {W*r*tan(th+phi)/arm:.1f} N, F_καθ = {W*r*tan(phi-th)/arm:.1f} N&quot;)
+print(f&quot;δέστρα: T1 = {2000/exp(0.3*3*pi):.1f} N για T2 = 2000 N&quot;)
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+</main>
+<script>
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
+const f1=v=>v.toFixed(1).replace(".",",");
+const $=id=>document.getElementById(id);
+function arrow(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w||2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));c.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));c.fill();}
+function lab(c,t,x,y,col,f){c.fillStyle=col||"#173448";c.font=f||"13px system-ui";c.fillText(t,x,y);}
+function pin(c,x,y){c.fillStyle="#173448";c.beginPath();c.arc(x,y,5,0,7);c.fill();c.fillRect(x-12,y-12,24,4);}
+
+function drawSlide(){
+ const W=+$("sW").value,mu=+$("sm").value,b=+$("sb").value,H=+$("sH").value,h=Math.min(+$("sh").value,H);$("shv").textContent=f2(h)+" m";
+ const Ps=mu*W,Pt=W*(b/2)/Math.max(h,1e-6),hcr=W*b/2/Ps,tip=Pt<Ps,P=Math.min(Ps,Pt),x=tip?b:(W*b/2+h*P)/W;
+ const c=$("cs").getContext("2d");c.clearRect(0,0,720,360);const s=Math.min(260/H,300/b),X=v=>300+v*s,Y=v=>320-v*s;
+ c.fillStyle="#dfe7ec";c.fillRect(150,320,420,8);c.fillStyle=tip?"#fde3c4":"#DCE8EF";c.strokeStyle="#173448";c.lineWidth=1.5;c.fillRect(X(0),Y(H),b*s,H*s);c.strokeRect(X(0),Y(H),b*s,H*s);
+ c.setLineDash([5,4]);c.strokeStyle="#657982";c.beginPath();c.moveTo(X(0)-40,Y(hcr));c.lineTo(X(b)+40,Y(hcr));c.stroke();c.setLineDash([]);lab(c,"κρίσιμο ύψος "+f2(hcr)+" m",X(b)+44,Y(hcr)+4,"#657982");
+ arrow(c,X(0)-60,Y(h),X(0),Y(h),"#C62828",2.5);lab(c,"P = "+f1(P)+" N",X(0)-130,Y(h)-8,"#C62828","bold 13px system-ui");
+ c.fillStyle="#1565C0";c.beginPath();c.arc(X(Math.min(x,b)),Y(0),6,0,7);c.fill();arrow(c,X(Math.min(x,b)),Y(0)+40,X(Math.min(x,b)),Y(0)+3,"#1565C0",2);
+ $("sr").innerHTML=`ολίσθηση: P = μW = ${f1(Ps)} N · ανατροπή: P = Wb/(2h) = ${f1(Pt)} N<br><b>${tip?"Ανατρέπεται":"Ολισθαίνει"}</b> για P = ${f1(P)} N`+(tip?"":` · η N απέχει x = ${f2(x)} m από την πίσω ακμή`);}
+function drawIncl(){
+ const W=+$("iW").value,mu=+$("im").value,th=+$("it").value*Math.PI/180,P=+$("iP").value,phi=Math.atan(mu);
+ const Fpar=W*Math.sin(th)-P*Math.cos(th),N=W*Math.cos(th)+P*Math.sin(th),F=Fpar,ok=Math.abs(F)<=mu*N+1e-9;
+ const Pmin=W*Math.tan(th-phi),Pmax=th+phi<Math.PI/2?W*Math.tan(th+phi):Infinity;
+ const c=$("ci").getContext("2d");c.clearRect(0,0,720,330);const ox=80,oy=300,L=560;
+ c.fillStyle="#F0F5F7";c.strokeStyle="#173448";c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+L,oy);c.lineTo(ox+L,oy-L*Math.tan(th));c.closePath();c.fill();c.stroke();
+ const bx=ox+300,by=oy-300*Math.tan(th);c.save();c.translate(bx,by);c.rotate(-th);c.fillStyle="#DCE8EF";c.fillRect(-35,-50,70,50);c.strokeRect(-35,-50,70,50);
+ c.fillStyle="rgba(217,131,35,.25)";c.beginPath();c.moveTo(0,0);c.lineTo(-160*Math.sin(phi),-160*Math.cos(phi));c.lineTo(160*Math.sin(phi),-160*Math.cos(phi));c.fill();
+ const ang=Math.atan2(F,N),Rl=150;arrow(c,0,0,Rl*Math.sin(ang),-Rl*Math.cos(ang),ok?"#1565C0":"#C62828",3);c.restore();
+ arrow(c,bx-140,by-25,bx-40,by-25,"#C62828",2.5);lab(c,"P",bx-150,by-30,"#C62828","bold 14px system-ui");
+ $("ir").innerHTML=`N = ${f1(N)} N · απαιτούμενη τριβή F = ${f1(Math.abs(F))} N ${F>=0?"(προς τα πάνω της κλίσης)":"(προς τα κάτω)"} · μ<sub>s</sub>N = ${f1(mu*N)} N<br><b>${ok?"Ισορροπεί":"Δεν ισορροπεί: "+(F>0?"ολισθαίνει προς τα κάτω":"ανεβαίνει")}</b> · περιοχή ισορροπίας: ${f1(Math.max(Pmin,0))} ≤ P ≤ ${isFinite(Pmax)?f1(Pmax):"∞"} N`;}
+function drawBelt(){
+ const T2=+$("bT").value,mu=+$("bm").value,n=+$("bn").value,b=2*Math.PI*n,k=Math.exp(mu*b),T1=T2/k;$("bnv").textContent=String(n).replace(".",",")+" (β = "+f2(b)+" rad)";
+ const c=$("cbl").getContext("2d");c.clearRect(0,0,720,260);c.fillStyle="#DCE8EF";c.strokeStyle="#173448";c.fillRect(330,40,60,180);c.strokeRect(330,40,60,180);
+ const turns=Math.ceil(n*2);c.strokeStyle="#D9831F";c.lineWidth=3;for(let i=0;i<turns;i++){const y=190-i*130/Math.max(turns,1);c.beginPath();c.moveTo(330,y);c.lineTo(390,y-130/Math.max(turns,1)/2);c.stroke();}
+ c.beginPath();c.moveTo(330,190);c.lineTo(120,190);c.moveTo(390,190-130+130/Math.max(turns,1)/2);c.lineTo(600,190-130+130/Math.max(turns,1)/2);c.stroke();
+ arrow(c,120,190,60,190,"#1565C0",3);arrow(c,600,190-130+130/Math.max(turns,1)/2,670,190-130+130/Math.max(turns,1)/2,"#C62828",3);
+ lab(c,"T₁ = "+f1(T1)+" N",40,215,"#1565C0","bold 14px system-ui");lab(c,"T₂ = "+f1(T2)+" N",560,40+130/Math.max(turns,1)/2,"#C62828","bold 14px system-ui");
+ $("br").innerHTML=`e<sup>μβ</sup> = ${f2(k)} · <b>T<sub>1</sub> = ${f1(T1)} N</b> για T<sub>2</sub> = ${f1(T2)} N · η ακτίνα της δέστρας δεν παίζει ρόλο`;}
+function drawScrew(){
+ const W=+$("kW").value*1000,r=+$("kr").value/1000,mu=+$("km").value,arm=+$("ka").value/1000,l=+$("kl").value/1000;$("klv").textContent=f1(l*1000)+" mm";
+ const th=Math.atan(l/(2*Math.PI*r)),phi=Math.atan(mu),Mu=W*r*Math.tan(th+phi),Md=W*r*Math.tan(phi-th),eta=Math.tan(th)/Math.tan(th+phi),d=x=>(x*180/Math.PI).toFixed(2).replace(".",",");
+ $("kr2").innerHTML=`θ = ${d(th)}° · φ<sub>s</sub> = ${d(phi)}°<br>ανύψωση: M = ${f1(Mu)} N·m, δύναμη στον μοχλό ${f1(Mu/arm)} N · απόδοση ${(eta*100).toFixed(1).replace(".",",")}%<br>`+(Md>0?`κάθοδος: M = ${f1(Md)} N·m · <b style="color:#2E7D32">αυτοσυγκρατούμενος</b>`:`<b style="color:#C62828">όχι αυτοσυγκρατούμενος</b>: χρειάζεται ροπή ${f1(-Md)} N·m για να μην κατέβει το φορτίο`);}
+["sW","sm","sb","sH","sh"].forEach(i=>$(i).addEventListener("input",drawSlide));["iW","im","it","iP"].forEach(i=>$(i).addEventListener("input",drawIncl));
+["bT","bm","bn"].forEach(i=>$(i).addEventListener("input",drawBelt));["kW","kr","km","ka","kl"].forEach(i=>$(i).addEventListener("input",drawScrew));
+drawSlide();drawIncl();drawBelt();drawScrew();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py){ py=await loadPyodide(); }
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
