@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 6: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 6: Ισορροπία στερεού στο επίπεδο</h1></header>
+<main>
+<p>Ο κώδικας του κεφαλαίου τρέχει εδώ, στον browser, χωρίς εγκατάσταση. Η πρώτη εκτέλεση φορτώνει την Python και κρατά μερικά δευτερόλεπτα.</p>
+<h2 id="crane">Παράδειγμα 6.5: γερανός τοίχου με κινητό φορτίο</h2>
+<p>Σύρετε το βαγονάκι κατά μήκος της μπούμας και αλλάξτε το φορτίο. Η τάση του συρματόσχοινου και η αντίδραση στην άρθρωση A υπολογίζονται από τις τρεις εξισώσεις ισορροπίας. Όταν η τάση ξεπερνά τα 20 kN, η τιμή γίνεται κόκκινη.</p>
+<label>θέση φορτίου x = <b id="xv"></b> m</label><input type="range" id="xs" min="0" max="4" step="0.05" value="3.2">
+<label>φορτίο P = <b id="pv"></b> kN</label><input type="range" id="ps" min="0" max="20" step="0.5" value="12">
+<canvas id="cc" width="720" height="470"></canvas>
+<div class="res" id="cr"></div>
+<h2 id="tipping">Θέμα 6.Θ2: ανατροπή γερανού σε ράγες</h2>
+<p>Αλλάξτε το φορτίο P και το αντίβαρο W. Οι ράγες μόνο ωθούν: αν μία αντίδραση γίνει αρνητική, ο γερανός ανατρέπεται γύρω από την άλλη ράγα.</p>
+<label>φορτίο P = <b id="Pv"></b> kN</label><input type="range" id="Ps" min="0" max="80" step="1" value="40">
+<label>αντίβαρο W = <b id="Wv"></b> kN</label><input type="range" id="Ws" min="0" max="70" step="1" value="30">
+<canvas id="ct" width="720" height="330"></canvas>
+<div class="res" id="tr"></div>
+<h2 id="code">Παραδείγματα 6.2 και 6.4: ο γενικός λύτης ισορροπίας</h2>
+<textarea id="c1" rows="26"># Κεφ. 6: γενικός λύτης ισορροπίας στερεού στο επίπεδο
+import numpy as np
+
+def solve(unknowns, loads=(), couples=(), O=(0, 0)):
+    &quot;&quot;&quot;unknowns: (όνομα, &#x27;F&#x27;, σημείο, διεύθυνση) ή (όνομα, &#x27;M&#x27;).
+    loads: (σημείο, (Fx, Fy)), couples: ροπές ζευγών (+ αριστερόστροφα).
+    Γράφει ΣFx = 0, ΣFy = 0, ΣM_O = 0 και λύνει το 3x3 σύστημα.&quot;&quot;&quot;
+    O = np.array(O, float); A = np.zeros((3, len(unknowns))); b = np.zeros(3)
+    for j, q in enumerate(unknowns):
+        if q[1] == &#x27;M&#x27;:
+            A[:, j] = [0, 0, 1]
+        else:
+            e = np.array(q[3], float); e /= np.linalg.norm(e)
+            r = np.array(q[2], float) - O
+            A[:, j] = [e[0], e[1], r[0] * e[1] - r[1] * e[0]]
+    for p, F in loads:
+        r = np.array(p, float) - O
+        b -= [F[0], F[1], r[0] * F[1] - r[1] * F[0]]
+    b[2] -= sum(couples)
+    if abs(np.linalg.det(A)) &lt; 1e-9:
+        raise ValueError(&quot;ιδιόμορφο σύστημα: ακατάλληλες δεσμεύσεις&quot;)
+    return dict(zip([q[0] for q in unknowns], np.linalg.solve(A, b)))
+
+# Παράδειγμα 6.2: αμφιέρειστη δοκός 6 m
+c, s = np.cos(np.radians(60)), np.sin(np.radians(60))
+pin = [(&quot;Ax&quot;, &#x27;F&#x27;, (0, 0), (1, 0)), (&quot;Ay&quot;, &#x27;F&#x27;, (0, 0), (0, 1))]
+R = solve(pin + [(&quot;By&quot;, &#x27;F&#x27;, (6, 0), (0, 1))],
+          loads=[((2, 0), (0, -10)), ((4, 0), (-8 * c, -8 * s))],
+          couples=[-6])
+for k, v in R.items():
+    print(f&quot;{k} = {v:8.3f} kN&quot;)
+
+# Παράδειγμα 6.4: κύλιση σε κεκλιμένο επίπεδο 30°
+n = (-np.sin(np.radians(30)), np.cos(np.radians(30)))
+R = solve(pin + [(&quot;NB&quot;, &#x27;F&#x27;, (4, 0), n)],
+          loads=[((1.5, 0), (0, -6)), ((0, 3), (4, 0))])
+print({k: round(float(v), 3) for k, v in R.items()})
+
+# Ακατάλληλες δεσμεύσεις: τρεις κατακόρυφες κυλίσεις
+try:
+    rollers = [(k, &#x27;F&#x27;, (x, 0), (0, 1)) for k, x in ((&quot;A&quot;, 0), (&quot;B&quot;, 3), (&quot;C&quot;, 6))]
+    solve(rollers, [((2, 0), (1, -5))])
+except ValueError as e:
+    print(&quot;Σφάλμα:&quot;, e)
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<h2 id="ccode">Κινητό φορτίο και ανατροπή με κώδικα</h2>
+<textarea id="c2" rows="24"># Κεφ. 6: κινητό φορτίο στον γερανό τοίχου και ανατροπή γερανού σε ράγες
+import numpy as np
+
+# Γερανός τοίχου (Παρ. 6.5): ΣM_A = 0 -&gt; 2,4 T = 2*2 + 12 x
+L, W, P, Tall = 4.0, 2.0, 12.0, 20.0
+arm = 4 * 0.6                     # μοχλοβραχίονας της T ως προς το A
+for x in np.linspace(0, L, 5):
+    T = (W * L / 2 + P * x) / arm
+    print(f&quot;x = {x:4.1f} m   T = {T:6.2f} kN&quot;)
+print(f&quot;x_max για T = {Tall} kN: {(Tall * arm - W * L / 2) / P:.3f} m&quot;)
+
+# Γερανός σε ράγες (Θέμα 6.Θ2): A στο 0, B στο 3 m
+def reactions(P, Wc):
+    By = (60 * 1.2 + P * 7 - Wc * 1.5) / 3
+    Ay = 60 + P + Wc - By
+    return Ay, By
+
+def bisect(f, a, b, tol=1e-8):
+    fa = f(a)
+    while b - a &gt; tol:
+        m = 0.5 * (a + b)
+        if fa * f(m) &lt;= 0: b = m
+        else: a, fa = m, f(m)
+    return 0.5 * (a + b)
+
+Wmin = bisect(lambda Wc: reactions(40, Wc)[0], 0, 200)   # φορτωμένος: A_y &gt;= 0
+Wmax = bisect(lambda Wc: reactions(0, Wc)[1], 0, 200)    # άφορτος:   B_y &gt;= 0
+print(f&quot;αντίβαρο: {Wmin:.2f} &lt;= W &lt;= {Wmax:.2f} kN&quot;)
+print(&quot;P = 40, W = 30:&quot;, [round(r, 2) for r in reactions(40, 30)])
+</textarea>
+<button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
+<p><a class="ar" href="ar.html?m=jib6_model">Ο γερανός του Παραδείγματος 6.5 σε AR</a> <a class="ar" href="ar.html?m=jib6_fbd">ΔΕΣ της μπούμας σε AR</a></p>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+</main>
+<script>
+const f2=v=>v.toFixed(2).replace(".",",");
+function arr(cx,x1,y1,x2,y2,c,w){cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
+ const a=Math.atan2(y2-y1,x2-x1),h=10;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));cx.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));cx.fill();}
+function lab(cx,t,x,y,c){cx.fillStyle=c;cx.font="14px system-ui";cx.fillText(t,x,y);}
+// γερανός τοίχου
+const cc=document.getElementById("cc"),xc=cc.getContext("2d");
+function crane(){
+ const x=+xs.value,P=+ps.value;xv.textContent=f2(x);pv.textContent=f2(P);
+ const T=(2*2+P*x)/2.4,Ax=.8*T,Ay=2+P-.6*T;
+ xc.clearRect(0,0,720,470);const k=100,ox=110,oy=340,Q=(a,b)=>[ox+k*a,oy-k*b];
+ xc.fillStyle="#c9c3b8";xc.fillRect(ox-24,20,24,440);
+ const A=Q(0,0),B=Q(4,0),C=Q(0,3);
+ xc.fillStyle="#D98323";xc.fillRect(A[0],A[1]-7,4*k,14);xc.strokeStyle="#173448";xc.lineWidth=1;xc.strokeRect(A[0],A[1]-7,4*k,14);
+ xc.strokeStyle="#173448";xc.lineWidth=2.5;xc.beginPath();xc.moveTo(B[0],B[1]);xc.lineTo(C[0],C[1]);xc.stroke();
+lab(xc,"C",C[0]+8,C[1]+4,"#173448");
+ const X=Q(x,0);xc.fillStyle="#fff";xc.fillRect(X[0]-14,X[1]-18,28,11);xc.strokeRect(X[0]-14,X[1]-18,28,11);
+ xc.beginPath();xc.moveTo(X[0],X[1]+7);xc.lineTo(X[0],X[1]+60);xc.stroke();
+ xc.fillStyle="#9aa7b0";const s=18+P*1.2;xc.fillRect(X[0]-s/2,X[1]+60,s,s);
+ lab(xc,f2(P)+" kN",X[0]+s/2+6,X[1]+78,"#C62828");
+ xc.fillStyle="#173448";xc.beginPath();xc.arc(A[0],A[1],6,0,7);xc.fill();lab(xc,"A",A[0]-18,A[1]+24,"#173448");lab(xc,"B",B[0]+6,B[1]+22,"#173448");
+ const bad=T>20,tA=Math.min(T*4,150);
+ arr(xc,B[0],B[1],B[0]-.8*tA,B[1]-.6*tA,bad?"#C62828":"#1565C0",3);lab(xc,"T = "+f2(T)+" kN",B[0]-.8*tA-10,B[1]-.6*tA+28,bad?"#C62828":"#1565C0");
+ arr(xc,A[0]+4,A[1]+40,A[0]+4+Math.min(Ax*4,140),A[1]+40,"#1565C0",2.5);lab(xc,"A_x = "+f2(Ax),A[0]+10,A[1]+62,"#1565C0");
+ cr.innerHTML=`T = ${f2(T)} kN${bad?" <span style='color:#C62828'>(πάνω από τα 20 kN)</span>":""} · A<sub>x</sub> = ${f2(Ax)} kN · A<sub>y</sub> = ${f2(Ay)} kN · x<sub>max</sub> για T = 20 kN: ${f2(Math.min(4,(48-4)/Math.max(P,1e-9)))} m`;
+}
+["xs","ps"].forEach(i=>document.getElementById(i).oninput=crane);crane();
+// ανατροπή
+const ct=document.getElementById("ct"),xt=ct.getContext("2d");
+function tip(){
+ const P=+Ps.value,W=+Ws.value;Pv.textContent=f2(P);Wv.textContent=f2(W);
+ const By=(72+7*P-1.5*W)/3,Ay=60+P+W-By;
+ let th=0;if(Ay<0)th=.08;if(By<0)th=-.08;
+ xt.clearRect(0,0,720,330);const k=55,ox=240,oy=240;
+ xt.fillStyle="#d7dde1";xt.fillRect(0,oy,720,90);
+ xt.save();const piv=Ay<0?[ox+3*k,oy]:[ox,oy];xt.translate(piv[0],piv[1]);xt.rotate(th);xt.translate(-piv[0],-piv[1]);
+ const R=(a,b,w,h,c)=>{xt.fillStyle=c;xt.fillRect(ox+k*a,oy-k*b-h,w,h);xt.strokeStyle="#173448";xt.strokeRect(ox+k*a,oy-k*b-h,w,h);};
+ R(-.2,.2,3.4*k,30,"#DCE8EF");R(.6,.2+30/k,1.6*k,50,"#DCE8EF");R(-1.9,.2+80/k,9.2*k,14,"#D98323");
+ const ws=10+W*.6;xt.fillStyle="#657982";xt.fillRect(ox-1.5*k-ws/2,oy-k*.2-80,ws,ws);
+ xt.fillStyle="#9aa7b0";const ps=10+P*.5;xt.strokeStyle="#173448";xt.beginPath();xt.moveTo(ox+7*k,oy-k*.2-80);xt.lineTo(ox+7*k,oy-k*.2-60);xt.stroke();xt.fillRect(ox+7*k-ps/2,oy-k*.2-60,ps,ps);
+ xt.restore();
+ [[0,Ay],[3,By]].forEach(([a,r])=>{const X=ox+k*a;xt.fillStyle="#173448";xt.fillRect(X-8,oy-4,16,4);
+  const c=r<0?"#C62828":"#1565C0";if(r>0)arr(xt,X,oy+50,X,oy+4,c,3);lab(xt,f2(r)+" kN",X-28,oy+56+12,c);});
+ lab(xt,"A",ox-20,oy+20,"#173448");lab(xt,"B",ox+3*k+12,oy+20,"#173448");
+ const ok=Ay>=0&&By>=0;
+ tr.innerHTML=`A<sub>y</sub> = ${f2(Ay)} kN · B<sub>y</sub> = ${f2(By)} kN · `+(ok?"<span style='color:#2E7D32'>ισορροπεί</span>":(Ay<0?"<span style='color:#C62828'>ανατροπή προς τα εμπρός (γύρω από το B)</span>":"<span style='color:#C62828'>ανατροπή προς τα πίσω (γύρω από το A)</span>"))+`<br>Για να μην ανατρέπεται ούτε με P = ${f2(P)} kN ούτε άφορτος: ${f2(Math.max(0,(4*P-108)/4.5))} ≤ W ≤ 48,00 kN`;
+}
+["Ps","Ws"].forEach(i=>document.getElementById(i).oninput=tip);tip();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py) py=await loadPyodide();
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
