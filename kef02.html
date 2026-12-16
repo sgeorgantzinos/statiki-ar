@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 2: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 2: Διανύσματα και μαθηματικά εργαλεία</h1></header>
+<main>
+<p>Ο κώδικας του κεφαλαίου τρέχει εδώ, στον browser, χωρίς εγκατάσταση. Αλλάξτε ένα σημείο ή μια δύναμη και πατήστε «Τρέξε». Η πρώτη εκτέλεση φορτώνει την Python, το numpy και το sympy και κρατά μερικά δευτερόλεπτα.</p>
+<h2 id="code">Παραδείγματα 2.5 και 2.6: δυνάμεις συρματόσχοινων και συνισταμένη</h2>
+<textarea id="c1" rows="24">import numpy as np
+
+# Βήμα 1: σημεία σε m και τάσεις σε kN (Παράδειγμα 2.5)
+A = np.array([0, 0, 8.0])
+B = np.array([4, -3, 0.0])
+C = np.array([-2, 5, 0.0])
+T_AB, T_AC = 5.0, 6.0
+
+# Βήμα 3: F = F u, με u = r / |r|
+def force(F, P, Q):
+    r = Q - P
+    return F * r / np.linalg.norm(r)
+
+T1 = force(T_AB, A, B)
+T2 = force(T_AC, A, C)
+R = T1 + T2
+FR = np.linalg.norm(R)
+ang = np.degrees(np.arccos(R / FR))
+print(&quot;T1 =&quot;, T1.round(2), &quot; T2 =&quot;, T2.round(2))
+print(&quot;FR =&quot;, R.round(2), f&quot;|FR| = {FR:.2f} kN&quot;)
+print(&quot;γωνίες =&quot;, ang.round(2))
+
+# Βήμα 6: έλεγχος, το άθροισμα των cos² των γωνιών είναι 1
+print(&quot;έλεγχος:&quot;, round(float(np.sum((R / FR)**2)), 6))
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<h2 id="ex23">Παράδειγμα 2.3: συνισταμένη ομοεπίπεδων δυνάμεων</h2>
+<textarea id="c2" rows="16">import numpy as np
+
+# Παράδειγμα 2.3: τρεις δυνάμεις στο επίπεδο, σε kN
+def polar(F, theta_deg):
+    t = np.radians(theta_deg)
+    return F * np.array([np.cos(t), np.sin(t)])
+
+F1 = polar(6, 30)
+F2 = polar(4, 135)
+F3 = 5 * np.array([3/5, -4/5])      # κλίση 3-4-5 προς τα κάτω δεξιά
+
+R = F1 + F2 + F3                     # Βήμα 5: άθροισμα συνιστωσών
+print(&quot;FR =&quot;, R.round(2), &quot;kN&quot;)
+print(f&quot;|FR| = {np.linalg.norm(R):.2f} kN, θ = {np.degrees(np.arctan2(R[1], R[0])):.2f}°&quot;)
+</textarea>
+<button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
+<h2 id="sys">Παράδειγμα 2.9: γραμμικό σύστημα με numpy και sympy</h2>
+<textarea id="c3" rows="24">import numpy as np
+import sympy as sp
+
+# Παράδειγμα 2.9: σημεία σε m, βάρος σε kN
+A, B, C = np.array([2, 3, 6.]), np.array([-6, 3, 6.]), np.array([3, -2, 6.])
+W = 6.0
+u = lambda r: r / np.linalg.norm(r)
+
+# Βήμα 3: οι στήλες του πίνακα είναι τα μοναδιαία διανύσματα
+U = np.column_stack([u(A), u(B), u(C)])
+b = np.array([0, 0, W])
+print(&quot;det =&quot;, round(np.linalg.det(U), 4))
+T = np.linalg.solve(U, b)               # Βήμα 5
+print(&quot;T_A, T_B, T_C =&quot;, T.round(3), &quot;kN&quot;)
+
+# Βήμα 6: ανεξάρτητος έλεγχος, ακριβής λύση με sympy
+TA, TB, TC = sp.symbols(&quot;T_A T_B T_C&quot;)
+Us = sp.Matrix([[sp.Rational(2,7), -sp.Rational(6,9), sp.Rational(3,7)],
+                [sp.Rational(3,7),  sp.Rational(3,9), -sp.Rational(2,7)],
+                [sp.Rational(6,7),  sp.Rational(6,9),  sp.Rational(6,7)]])
+sol = sp.solve(Us * sp.Matrix([TA, TB, TC]) - sp.Matrix([0, 0, 6]), [TA, TB, TC])
+print(sol)
+</textarea>
+<button onclick="run('c3','o3')">Τρέξε</button><pre id="o3"></pre>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+async function run(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py) py=await loadPyodide();
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
