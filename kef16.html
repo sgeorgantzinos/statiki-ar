@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 16: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary{font-weight:600;cursor:pointer;color:#2E7D32}
+.models a.ar{margin-right:4px}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 16: Προς την Αντοχή</h1></header>
+<main>
+<p>Ράβδοι που επιμηκύνονται, ένα υπερστατικό δικτύωμα που λύνεται ζωντανά με τη μέθοδο δυσκαμψίας και ο κώδικας numpy στον browser.</p>
+<p><a class="ar" href="ar.html?m=truss16_model">Το δικτύωμα του Παρ. 16.6 σε AR</a> <a class="ar" href="ar.html?m=truss16_fbd">με τις δυνάμεις</a></p>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+<h2 id="bar">Κλιμακωτή ράβδος: διάγραμμα N και επιμήκυνση</h2>
+<p>Παράδειγμα 16.2 (χάλυβας, E = 200 GPa). Άλλαξε φορτία και διατομές: δες ποιο τμήμα έχει τη μεγαλύτερη τάση και πόσο μετακινείται το άκρο.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>P<sub>B</sub> (kN)</b><input id="bPB" type="number" value="40"><b>P<sub>C</sub> (kN)</b><input id="bPC" type="number" value="80">
+<b>A<sub>AB</sub> (mm²)</b><input id="bA1" type="number" value="800"><b>A<sub>BC</sub> (mm²)</b><input id="bA2" type="number" value="400">
+<b>L<sub>AB</sub> (m)</b><input id="bL1" type="number" value="1" step="0.1"><b>L<sub>BC</sub> (m)</b><input id="bL2" type="number" value="1.5" step="0.1"></div>
+<canvas id="cb" width="720" height="300"></canvas>
+<div class="res" id="br"></div>
+<h2 id="truss">Υπερστατικό δικτύωμα: μέθοδος δυσκαμψίας ζωντανά</h2>
+<p>Παραδείγματα 16.6 και 16.7: τρεις ράβδοι (EA = 120 MN) από στηρίξεις σε ύψος 3 m κρατούν τον κόμβο D. Μετακίνησε τη στήριξη C και άλλαξε το φορτίο. Μπλε: εφελκυσμός, κόκκινο: θλίψη, πάχος ανάλογο της δύναμης· η διακεκομμένη μορφή είναι μεγεθυμένη.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>F<sub>x</sub> (kN)</b><input id="tFx" type="number" value="10"><b>F<sub>y</sub> κάτω (kN)</b><input id="tFy" type="number" value="50"></div>
+<label>θέση στήριξης C: <b id="tcv"></b></label><input type="range" id="tc" min="0.5" max="6" step="0.1" value="3">
+<canvas id="ct" width="720" height="380"></canvas>
+<div class="res" id="tr"></div>
+<h2 id="exam">Θέματα εξετάσεων: η λύση βήμα βήμα</h2>
+<details open><summary>Θέμα 16.Θ1 · σύνθετη ράβδος ανάμεσα σε δύο τοίχους</summary>
+<p>1. Δύο αντιδράσεις, μία εξίσωση: R<sub>A</sub> + R<sub>B</sub> = 100 kN → στατικά αόριστο.<br>2. k<sub>s</sub> = EA/L = 100 MN/m, k<sub>a</sub> = 46,67 MN/m.<br>3. u = P/(k<sub>s</sub> + k<sub>a</sub>) = 0,682 mm· R<sub>A</sub> = 68,18 kN, R<sub>B</sub> = 31,82 kN.<br>4. σ<sub>s</sub> = 136,4 MPa &lt; 150, σ<sub>a</sub> = −39,8 MPa: επαρκούν.</p></details>
+<details open><summary>Θέμα 16.Θ2 · πρόβολο δικτύωμα με μητρώα</summary>
+<p>1. AC: 33,33·[1 0; 0 0]· BC (c = 0,6, s = −0,8): [7,2 −9,6; −9,6 12,8] MN/m.<br>2. K<sub>ff</sub> = [40,53 −9,6; −9,6 12,8] → u<sub>C</sub> = −0,54 mm, v<sub>C</sub> = −2,28 mm.<br>3. N<sub>AC</sub> = −18 kN (θλίψη), N<sub>BC</sub> = 30 kN (εφελκυσμός).<br>4. Κόμβος C: 30·4/5 = 24 ✓, 30·3/5 = 18 ✓.</p></details>
+<h2 id="code">Ο κώδικας του κεφαλαίου (numpy)</h2>
+<p>Η μέθοδος δυσκαμψίας σε είκοσι γραμμές· λύνει το Παράδειγμα 16.7. Άλλαξε κόμβους, ράβδους ή φορτία και ξανατρέξε.</p>
+<textarea id="c1" rows="34"># Κεφ. 16: επίπεδο δικτύωμα με τη μέθοδο δυσκαμψίας (numpy)
+import numpy as np
+
+def truss(nodes, bars, EA, fixed, loads):
+    n = len(nodes); K = np.zeros((2*n, 2*n)); data = []
+    for (i, j), ea in zip(bars, EA):
+        (x1, y1), (x2, y2) = nodes[i], nodes[j]
+        L = np.hypot(x2 - x1, y2 - y1); c, s = (x2 - x1)/L, (y2 - y1)/L
+        t = np.array([-c, -s, c, s]); dof = [2*i, 2*i+1, 2*j, 2*j+1]
+        K[np.ix_(dof, dof)] += ea/L*np.outer(t, t)          # συναρμολόγηση
+        data.append((ea/L, t, dof))
+    F = np.zeros(2*n)
+    for d, v in loads.items(): F[d] = v
+    free = [d for d in range(2*n) if d not in fixed]
+    u = np.zeros(2*n)
+    u[free] = np.linalg.solve(K[np.ix_(free, free)], F[free])
+    N = [k*t @ u[dof] for k, t, dof in data]                # δύναμη ράβδου
+    R = K @ u - F                                            # αντιδράσεις
+    return K[np.ix_(free, free)], u, N, R
+
+# Παράδειγμα 16.7: στηρίξεις A(-2,3), B(0,3), C(3,3), κόμβος D(0,0)
+nodes = [(-2, 3), (0, 3), (3, 3), (0, 0)]
+bars = [(0, 3), (1, 3), (2, 3)]
+EA = [200e9*600e-6]*3                                        # N
+Kff, u, N, R = truss(nodes, bars, EA, fixed=[0, 1, 2, 3, 4, 5],
+                     loads={6: 10e3, 7: -50e3})              # 10 kN δεξιά, 50 kN κάτω
+print(&quot;Kff (MN/m) =\n&quot;, np.round(Kff/1e6, 2))
+print(&quot;u_D, v_D (mm) =&quot;, np.round(u[6:]*1e3, 3))
+for name, n in zip([&quot;AD&quot;, &quot;BD&quot;, &quot;CD&quot;], N):
+    print(f&quot;N_{name} = {n/1e3:7.2f} kN&quot;, &quot;εφελκυσμός&quot; if n &gt; 0 else &quot;θλίψη&quot;)
+print(&quot;Rx, Ry (kN):&quot;, np.round(R[:6].reshape(3, 2)/1e3, 2).tolist())
+print(&quot;Έλεγχος ΣFx, ΣFy:&quot;, round((R[0::2][:3].sum() + 10e3)/1e3, 6), round((R[1::2][:3].sum() - 50e3)/1e3, 6))
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+</main>
+<script>
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
+const f1=v=>v.toFixed(1).replace(".",",");
+const $=id=>document.getElementById(id);
+function arrow(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w||2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));c.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));c.fill();}
+function lab(c,t,x,y,col,f){c.fillStyle=col||"#173448";c.font=f||"13px system-ui";c.fillText(t,x,y);}
+function pin(c,x,y){c.fillStyle="#173448";c.beginPath();c.arc(x,y,5,0,7);c.fill();c.fillRect(x-12,y-12,24,4);}
+
+
+function drawBar(){
+ const PB=+$("bPB").value,PC=+$("bPC").value,A1=Math.max(1,+$("bA1").value),A2=Math.max(1,+$("bA2").value),L1=Math.max(.1,+$("bL1").value),L2=Math.max(.1,+$("bL2").value),E=200000;
+ const N1=PB+PC,N2=PC,s1=N1*1000/A1,s2=N2*1000/A2,d1=N1*1000*L1*1000/(E*A1),d2=N2*1000*L2*1000/(E*A2);
+ const c=$("cb").getContext("2d");c.clearRect(0,0,720,300);const sc=520/(L1+L2),x0=70,X1=x0+L1*sc,X2=X1+L2*sc,h1=Math.min(70,Math.sqrt(A1)*1.4),h2=Math.min(70,Math.sqrt(A2)*1.4),yc=80;
+ c.fillStyle="#c9d3d9";c.fillRect(x0-14,yc-50,14,100);c.fillStyle="#DCE8EF";c.strokeStyle="#173448";c.lineWidth=1.5;c.fillRect(x0,yc-h1/2,X1-x0,h1);c.strokeRect(x0,yc-h1/2,X1-x0,h1);c.fillRect(X1,yc-h2/2,X2-X1,h2);c.strokeRect(X1,yc-h2/2,X2-X1,h2);
+ lab(c,"A",x0-4,yc-54,"#173448","bold 14px system-ui");lab(c,"B",X1+4,yc-h1/2-6,"#173448","bold 14px system-ui");lab(c,"C",X2-4,yc-h2/2-6,"#173448","bold 14px system-ui");
+ const ar=(x,y,P)=>{if(Math.abs(P)<1e-9)return;const L=55*Math.sign(P);arrow(c,x,y,x+L,y,"#C62828",3);lab(c,f1(Math.abs(P))+" kN",x+(P>0?8:-60),y-8,"#C62828","bold 13px system-ui");};
+ ar(X1+2,yc-h1/2-24,PB);ar(X2+2,yc,PC);
+ const yN=250,Nm=Math.max(Math.abs(N1),Math.abs(N2),1),sN=70/Nm;c.strokeStyle="#173448";c.lineWidth=1;c.beginPath();c.moveTo(x0,yN);c.lineTo(X2+20,yN);c.stroke();
+ const seg=(a,b,N)=>{c.fillStyle=N>=0?"rgba(21,101,192,.18)":"rgba(198,40,40,.18)";c.strokeStyle=N>=0?"#1565C0":"#C62828";c.lineWidth=2;c.fillRect(a,yN-N*sN,b-a,N*sN);c.strokeRect(a,yN-N*sN,b-a,N*sN);lab(c,"N = "+f1(N)+" kN",(a+b)/2-40,yN-N*sN+(N>=0?-6:16),c.strokeStyle,"bold 13px system-ui");};
+ seg(x0,X1,N1);seg(X1,X2,N2);lab(c,"N",x0-24,yN-60,"#657982");
+ const sy=250;$("br").innerHTML=`σ<sub>AB</sub> = ${f1(s1)} MPa, σ<sub>BC</sub> = ${f1(s2)} MPa ${Math.max(Math.abs(s1),Math.abs(s2))>sy?"· <b style='color:#C62828'>πάνω από σ<sub>y</sub> = 250 MPa!</b>":""}<br>δ<sub>AB</sub> = ${f2(d1)} mm, δ<sub>BC</sub> = ${f2(d2)} mm · <b>δ<sub>C</sub> = ${f2(d1+d2)} mm</b>`;}
+function solve2(K,F){const det=K[0][0]*K[1][1]-K[0][1]*K[1][0];return [(K[1][1]*F[0]-K[0][1]*F[1])/det,(K[0][0]*F[1]-K[1][0]*F[0])/det];}
+function drawTruss(){
+ const Fx=+$("tFx").value,Fy=-$("tFy").value,xc=+$("tc").value,EA=120;$("tcv").textContent=f1(xc)+" m";
+ const sup=[[-2,3],[0,3],[xc,3]],nm=["A","B","C"];const K=[[0,0],[0,0]],el=sup.map(([x,y])=>{const L=Math.hypot(x,y),c=-x/L,s=-y/L,k=EA/L;K[0][0]+=k*c*c;K[0][1]+=k*c*s;K[1][0]+=k*c*s;K[1][1]+=k*s*s;return {L,c,s,k};});
+ const [u,v]=solve2(K,[Fx,Fy]),N=el.map(e=>e.k*(e.c*u+e.s*v));
+ const cv=$("ct").getContext("2d");cv.clearRect(0,0,720,380);const sc=70,ox=260,oy=320,X=x=>ox+x*sc,Y=y=>oy-y*sc,mag=60/Math.max(Math.hypot(u,v),1e-9)/sc;
+ cv.fillStyle="#c9d3d9";cv.fillRect(X(-2.6),Y(3)-12,X(xc+.6)-X(-2.6),12);
+ const Nm=Math.max(...N.map(Math.abs),1);
+ sup.forEach(([x,y],i)=>{cv.strokeStyle="#9fb6c3";cv.lineWidth=1.5;cv.setLineDash([6,4]);cv.beginPath();cv.moveTo(X(x),Y(y));cv.lineTo(X(u*mag),Y(v*mag));cv.stroke();cv.setLineDash([]);
+  cv.strokeStyle=N[i]>=0?"#1565C0":"#C62828";cv.lineWidth=2+7*Math.abs(N[i])/Nm;cv.beginPath();cv.moveTo(X(x),Y(y));cv.lineTo(X(0),Y(0));cv.stroke();pin(cv,X(x),Y(y)+4);
+  lab(cv,nm[i],X(x)-18,Y(y)+20,"#173448","bold 14px system-ui");lab(cv,f1(N[i])+" kN",X(x/2)+8,Y(1.5)+(i-1)*18,cv.strokeStyle,"bold 13px system-ui");});
+ cv.fillStyle="#173448";cv.beginPath();cv.arc(X(0),Y(0),6,0,7);cv.fill();lab(cv,"D",X(0)-22,Y(0)+4,"#173448","bold 14px system-ui");
+ if(Math.abs(Fy)>1e-9)arrow(cv,X(0),Y(0)+8,X(0),Y(0)+50*Math.sign(-Fy),"#C62828",3);if(Math.abs(Fx)>1e-9)arrow(cv,X(0)+8,Y(0),X(0)+8+50*Math.sign(Fx),Y(0),"#C62828",3);
+ $("tr").innerHTML=`K<sub>ff</sub> = [${f2(K[0][0])}  ${f2(K[0][1])}; ${f2(K[1][0])}  ${f2(K[1][1])}] MN/m<br>u<sub>D</sub> = ${(u).toFixed(3).replace(".",",")} mm, v<sub>D</sub> = ${(v).toFixed(3).replace(".",",")} mm<br><b>N<sub>AD</sub> = ${f2(N[0])}, N<sub>BD</sub> = ${f2(N[1])}, N<sub>CD</sub> = ${f2(N[2])} kN</b>`;}
+["bPB","bPC","bA1","bA2","bL1","bL2"].forEach(i=>$(i).addEventListener("input",drawBar));["tFx","tFy","tc"].forEach(i=>$(i).addEventListener("input",drawTruss));
+drawBar();drawTruss();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py){ py=await loadPyodide(); }
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
