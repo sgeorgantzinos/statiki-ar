@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 12: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary{font-weight:600;cursor:pointer;color:#2E7D32}
+.models a.ar{margin-right:4px}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 12: Διαγράμματα N, Q, M</h1></header>
+<main>
+<p>Δοκός με φορτία που αλλάζεις και κινητό φορτίο, η συνάρτηση της ροπής γραμμένη αυτόματα με τον συμβολισμό Macaulay, πλαίσιο με τη ροπή στην πλευρά του εφελκυσμού, περιβάλλουσα κινητού φορτίου και ο κώδικας του κεφαλαίου στον browser.</p>
+<p><a class="ar" href="ar.html?m=beam12_model">Η δοκός του Παρ. 12.1 σε AR</a> <a class="ar" href="ar.html?m=beam12_fbd">με το ΔΕΣ</a></p>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+<h2 id="live">Ζωντανή δοκός: διαγράμματα Q και M</h2>
+<p>Διάλεξε παράδειγμα του βιβλίου. Πρόσθεσε ένα κινητό φορτίο P και σύρε το πάνω στη δοκό: τα διαγράμματα και η μέγιστη ροπή αλλάζουν αμέσως. Η θετική ροπή σχεδιάζεται κάτω (πλευρά εφελκυσμού).</p>
+<div class="ring"><b>Παράδειγμα</b><select id="bp" style="grid-column:span 3;font:15px system-ui;padding:6px"><option value="e9">12.9 · δοκός με πρόβολο</option><option value="e10">12.10 · ζεύγος και ομοιόμορφο</option><option value="e11">12.11 · μερικό φορτίο (Macaulay)</option><option value="t1">Θέμα 12.Θ1</option><option value="ss">Αμφιέρειστη 10 m, μόνο κινητό φορτίο</option></select>
+<b>κινητό P (kN)</b><input id="bP" type="number" value="0"><span style="color:#657982;font-size:14px;grid-column:span 2">0 = χωρίς κινητό φορτίο</span></div>
+<label>θέση του κινητού φορτίου: <b id="bav"></b></label><input type="range" id="ba" min="0" max="1" step="0.005" value="0.5">
+<canvas id="cb" width="720" height="470"></canvas>
+<div class="res" id="br"></div>
+<h2 id="macaulay">Η ροπή με μία έκφραση (Macaulay)</h2>
+<p>Η έκφραση γράφεται αυτόματα από τα φορτία της δοκού παραπάνω, με τους κανόνες του Πίνακα 12.2. Οι αγκύλες ⟨x−a⟩ είναι μηδέν πριν από το a. Ο έλεγχος M(L) = 0 (ή M στο ελεύθερο άκρο) γίνεται αριθμητικά.</p>
+<div class="res" id="bm" style="font:15px/1.7 'DejaVu Sans Mono',monospace;border-left-color:#6A1B9A"></div>
+<h2 id="frame">Πλαίσιο: η ροπή γυρίζει τη γωνία</h2>
+<p>Το πλαίσιο του Παραδείγματος 12.13 (άρθρωση στο A, κύλιση στο Δ). Η ροπή σχεδιάζεται στην πλευρά του εφελκυσμού· η διακεκομμένη γραμμή είναι η ίνα αναφοράς (εσωτερική). Δοκίμασε αρνητικό οριζόντιο φορτίο: η ροπή του στύλου περνά στην εξωτερική πλευρά.</p>
+<div class="ring"><b>q (kN/m)</b><input id="fq" type="number" value="10"><b>H στο B (kN)</b><input id="fH" type="number" value="20"><b>άνοιγμα (m)</b><input id="fL" type="number" value="6"><b>ύψος (m)</b><input id="fh" type="number" value="4"></div>
+<canvas id="cf" width="720" height="360"></canvas>
+<div class="res" id="fr"></div>
+<h2 id="env">Κινητό φορτίο και περιβάλλουσα ροπών</h2>
+<p>Η πεζογέφυρα του Παραδείγματος 12.15. Σύρε το όχημα: η μωβ καμπύλη είναι η ροπή για τη σημερινή θέση και η σκιασμένη περιοχή η περιβάλλουσα που έχει «σχεδιάσει» μέχρι τώρα το φορτίο. Η διακεκομμένη είναι η θεωρητική περιβάλλουσα (g/2 + P/L)·x(L−x).</p>
+<div class="ring"><b>L (m)</b><input id="eL" type="number" value="10"><b>g (kN/m)</b><input id="eg" type="number" value="5"><b>P (kN)</b><input id="eP" type="number" value="50"></div>
+<label>θέση του οχήματος: <b id="eav"></b></label><input type="range" id="ea" min="0" max="1" step="0.005" value="0.2">
+<button onclick="envReset()">Καθάρισε την περιβάλλουσα</button>
+<canvas id="ce" width="720" height="330"></canvas>
+<div class="res" id="er"></div>
+<h2 id="exam">Θέματα εξετάσεων: η λύση βήμα βήμα</h2>
+<details open><summary>Θέμα 12.Θ1 · δοκός με ζεύγος και κεκλιμένη δύναμη</summary>
+<p>1. Αντιδράσεις: A<sub>x</sub> = −10,00 kN, B<sub>y</sub> = 36,74 kN, A<sub>y</sub> = 5,58 kN (ΣM ως προς B: 0).<br>2. Πέντε τμήματα των 1 m: AΓ, ΓΔ, ΔΕ, ΕB, BZ.<br>3–4. Για κάθε τμήμα, αριστερό μέρος: N, Q, M(x). Παράδειγμα ΔΕ: M(x) = −9,42x + 45.<br>5. Ροπές: M<sub>Γ</sub> = 5,58 · M<sub>Δ</sub> = −3,84 → 26,16 (άλμα 30) · M<sub>Ε</sub> = 16,74 · M<sub>B</sub> = −10,00 kN·m.<br>6. Έλεγχος: M(5) = 0 και άλμα της Q στο B ίσο με B<sub>y</sub>.</p>
+<button onclick="loadPreset('t1')">Άνοιξε το θέμα στη ζωντανή δοκό</button></details>
+<details open><summary>Θέμα 12.Θ2 · πλαίσιο σχήματος Γ</summary>
+<p>1. Αντιδράσεις πάκτωσης: A<sub>x</sub> = −8,0 kN, A<sub>y</sub> = 20,0 kN, M<sub>A</sub> = 64,0 kN·m (αριστερόστροφη).<br>2. Δοκός BΓ με απόσταση s από το Γ· στύλος AB με ύψος y από το A.<br>3–4. Δοκός: N = 0, Q = 5s, M = −2,5s² (πάνω ίνα). Στύλος: N = −20 kN, |Q| = 8 kN, |M| = 40 + 8(3 − y) (εξωτερική ίνα).<br>5. |M<sub>B</sub>| = 40 kN·m και στα δύο μέλη, |M<sub>A</sub>| = 64 kN·m.<br>6. Έλεγχος: η ροπή είναι συνεχής στον κόμβο B και στη βάση ισούται με M<sub>A</sub>.</p></details>
+<h2 id="code">Ο κώδικας του κεφαλαίου</h2>
+<p>Macaulay και περιβάλλουσα (Παραδείγματα 12.11 και 12.15):</p>
+<textarea id="c1" rows="32"># Κεφ. 12: διαγράμματα με συναρτήσεις ιδιομορφίας (Macaulay) και περιβάλλουσα κινητού φορτίου
+import numpy as np
+
+def mac(x, a, n):
+    &quot;&quot;&quot;&lt;x-a&gt;^n: μηδέν πριν από το a, (x-a)^n μετά.&quot;&quot;&quot;
+    return np.where(x &gt;= a, (x - a) ** n if n &gt; 0 else 1.0, 0.0)
+
+# Παράδειγμα 12.11: A άρθρωση (0), B κύλιση (6), w = 10 στο [1, 4], P = 15 στο 8
+Ay, By = 12.5, 32.5
+M = lambda x: Ay*x - 5*mac(x, 1, 2) + 5*mac(x, 4, 2) + By*mac(x, 6, 1)
+Q = lambda x: Ay - 10*mac(x, 1, 1) + 10*mac(x, 4, 1) + By*mac(x, 6, 0)
+
+x = np.linspace(0, 8, 8001)
+print(&quot;Έλεγχος άκρου M(8) =&quot;, round(float(M(np.array(8.0))), 6))
+i = np.argmax(M(x)); j = np.argmin(M(x))
+print(f&quot;M+max = {M(x)[i]:.2f} kNm στο x = {x[i]:.3f} m&quot;)
+print(f&quot;M-max = {M(x)[j]:.2f} kNm στο x = {x[j]:.3f} m&quot;)
+m = M(x); k = np.where(m[1:-1] * m[2:] &lt; 0)[0] + 1   # αλλαγή προσήμου της M
+x0 = x[k] - m[k] * (x[k+1] - x[k]) / (m[k+1] - m[k])  # γραμμική παρεμβολή
+print(&quot;M = 0 στο x =&quot;, np.round(x0, 3))
+
+# Παράδειγμα 12.15: περιβάλλουσα κινητού P = 50 kN σε αμφιέρειστη L = 10, μόνιμο g = 5 kN/m
+L, g, P = 10.0, 5.0, 50.0
+xs = np.linspace(0, L, 201)
+Menv = np.zeros_like(xs)
+for a in np.linspace(0, L, 401):                   # το P σε κάθε θέση a
+    Ma = g*xs*(L - xs)/2 + np.where(xs &lt;= a, P*(L - a)*xs/L, P*a*(L - xs)/L)
+    Menv = np.maximum(Menv, Ma)                     # κρατάμε το χειρότερο για κάθε x
+print(f&quot;Περιβάλλουσα: M(2) = {Menv[40]:.1f}, M(5) = {Menv[100]:.1f} kNm&quot;)
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<p>Συμβολική λύση με sympy (Παράδειγμα 12.9, τα έξι βήματα):</p>
+<textarea id="c2" rows="30">import sympy as sp
+x, Ay, By, Q, M = sp.symbols(&quot;x A_y B_y Q M&quot;)
+
+# Βήμα 1: αντιδράσεις
+R = sp.solve([Ay + By - 32 - 10,              # ΣFy = 0
+              4*By - 32*2 - 10*6], [Ay, By])  # ΣM_A = 0
+print(&quot;Αντιδράσεις:&quot;, R)
+A, B = R[Ay], R[By]
+
+# Βήματα 2-4: τομή σε θέση x, ισορροπία του αριστερού μέρους
+AB = sp.solve([A - 8*x - Q,                        # ΣFy = 0
+               M - A*x + 8*x*x/2], [Q, M])         # ΣM στην τομή = 0
+BC = sp.solve([A - 32 + B - Q,
+               M - A*x + 32*(x - 2) - B*(x - 4)], [Q, M])
+print(&quot;AB, 0≤x≤4:  Q =&quot;, AB[Q], &quot;  M =&quot;, sp.expand(AB[M]))
+print(&quot;BC, 4≤x≤6:  Q =&quot;, BC[Q], &quot;  M =&quot;, sp.expand(BC[M]))
+
+# Βήμα 5: ακρότατο όπου dM/dx = 0, τιμές στα άκρα
+xm = sp.solve(sp.diff(AB[M], x), x)[0]
+print(&quot;x =&quot;, xm, &quot; Mmax =&quot;, AB[M].subs(x, xm), &quot; MB =&quot;, AB[M].subs(x, 4))
+
+# Βήμα 6: έλεγχος (πρέπει να τυπωθούν μηδενικά)
+print(&quot;dM/dx-Q:&quot;, sp.simplify(sp.diff(AB[M], x) - AB[Q]),
+      sp.simplify(sp.diff(BC[M], x) - BC[Q]), &quot; M(6):&quot;, BC[M].subs(x, 6))
+
+# Χάραξη: Q και M από τις συναρτήσεις (θετική ροπή κάτω)
+import numpy as np
+import matplotlib
+matplotlib.use(&#x27;Agg&#x27;)
+import matplotlib.pyplot as plt
+fig, (a1, a2) = plt.subplots(2, 1, sharex=True)
+for rng, F in (((0, 4), AB), ((4, 6), BC)):
+    xs = np.linspace(*rng, 50)
+    a1.plot(xs, sp.lambdify(x, F[Q])(xs) + 0*xs, &quot;b&quot;)
+    a2.plot(xs, sp.lambdify(x, F[M])(xs) + 0*xs, &quot;m&quot;)
+a2.invert_yaxis(); a1.set_ylabel(&quot;Q [kN]&quot;); a2.set_ylabel(&quot;M [kNm]&quot;)
+print(&quot;ok: η χάραξη γίνεται στον υπολογιστή σου με fig.savefig&quot;)
+</textarea>
+<button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
+</main>
+<script>
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
+const fn=v=>{const r=Math.round(v*1000)/1000;return String(Math.abs(r)<1e-9?0:r).replace(".",",");};
+function lab(cx,t,x,y,c,f){cx.fillStyle=c;cx.font=f||"14px system-ui";cx.fillText(t,x,y);}
+function arrow(cx,x1,y1,x2,y2,col,w){cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=w||2;const a=Math.atan2(y2-y1,x2-x1);
+ cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2-7*Math.cos(a),y2-7*Math.sin(a));cx.stroke();
+ cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-9*Math.cos(a)+4*Math.sin(a),y2-9*Math.sin(a)-4*Math.cos(a));cx.lineTo(x2-9*Math.cos(a)-4*Math.sin(a),y2-9*Math.sin(a)+4*Math.cos(a));cx.fill();}
+function tri(cx,x,y,roll){cx.strokeStyle="#173448";cx.fillStyle="#fff";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,y+3);cx.lineTo(x-9,y+18);cx.lineTo(x+9,y+18);cx.closePath();cx.fill();cx.stroke();
+ if(roll){cx.beginPath();cx.moveTo(x-11,y+23);cx.lineTo(x+11,y+23);cx.stroke();}}
+function arcM(cx,x,y,cw,col){cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();cx.arc(x,y,13,-2.6,2.0,false);cx.stroke();
+ const t=cw?2.0:-2.6,px=x+13*Math.cos(t),py=y+13*Math.sin(t);cx.fillStyle=col;cx.beginPath();cx.arc(px,py,3.5,0,7);cx.fill();}
+// ------------------------------------------------ δοκός
+const PRE={
+ e9:{L:6,A:0,B:4,loads:[["w",0,4,8,8],["P",6,0,-10]]},
+ e10:{L:8,A:0,B:8,loads:[["P",2,0,-20],["C",4,-16],["w",4,8,6,6]]},
+ e11:{L:8,A:0,B:6,loads:[["w",1,4,10,10],["P",8,0,-15]]},
+ t1:{L:5,A:0,B:4,loads:[["P",1,0,-15],["C",2,-30],["P",3,10,-17.3205],["P",5,0,-10]]},
+ ss:{L:10,A:0,B:10,loads:[]}};
+let beamCfg=PRE.e9;
+function loadPreset(k){bp.value=k;beamCfg=PRE[k];if(k==="ss"&&(+bP.value||0)===0)bP.value=50;beamDraw();location.hash="live";}
+function wfun(l,s){return l[3]+(l[4]-l[3])*(s-l[1])/(l[2]-l[1]);}
+function beamSolve(c,loads){ // στηρίξεις: άρθρωση A, κύλιση B
+ let Fx=0,Fy=0,MA=0;
+ for(const l of loads){if(l[0]==="P"){Fx+=l[2];Fy+=l[3];MA+=l[3]*(l[1]-c.A);}else if(l[0]==="C"){MA+=l[2];}
+  else{const n=200,h=(l[2]-l[1])/n;for(let i=0;i<n;i++){const s=l[1]+(i+.5)*h,q=wfun(l,s)*h;Fy-=q;MA-=q*(s-c.A);}}}
+ const By=-MA/(c.B-c.A),Ay=-Fy-By,Ax=-Fx;return{Ax,Ay,By};}
+function internal(c,loads,r,x){ // N, Q, M στη θέση x (αριστερό τμήμα, x+)
+ let N=0,Q=0,M=0;const pts=[[c.A,r.Ax,r.Ay],[c.B,0,r.By]];
+ for(const l of loads)if(l[0]==="P")pts.push([l[1],l[2],l[3]]);
+ for(const [xi,fx,fy] of pts)if(xi<=x+1e-9){N-=fx;Q+=fy;M+=fy*(x-xi);}
+ for(const l of loads){if(l[0]==="C"&&l[1]<=x+1e-9)M-=l[2];
+  if(l[0]==="w"){const b=Math.min(x,l[2]);if(b>l[1]){const n=60,h=(b-l[1])/n;for(let i=0;i<n;i++){const s=l[1]+(i+.5)*h,q=wfun(l,s)*h;Q-=q;M-=q*(x-s);}}}}
+ return[N,Q,M];}
+function macString(c,loads,r){
+ const T=[];const add=(t,a,v)=>{if(a>=c.L-1e-9||Math.abs(v)<1e-9)return;const k=t+"@"+a;const e=T.find(z=>z.k===k);if(e)e.v+=v;else T.push({k,t,a,v});};
+ add("P",c.A,r.Ay);add("P",c.B,r.By);
+ for(const l of loads){if(l[0]==="P")add("P",l[1],l[3]);else if(l[0]==="C")add("C",l[1],-l[2]);
+  else{const k=(l[4]-l[3])/(l[2]-l[1]);add("w",l[1],l[3]);add("k",l[1],k);if(l[2]<c.L-1e-9){add("w",l[2],-l[4]);add("k",l[2],-k);}}}
+ const ord={C:0,P:1,w:2,k:3};T.sort((p,q)=>p.a-q.a||ord[p.t]-ord[q.t]);
+ let s="";T.forEach((z,i)=>{if(Math.abs(z.v)<1e-9)return;let co,body;const br=z.a===0?"x":`⟨x−${fn(z.a)}⟩`;
+  if(z.t==="P"){co=z.v;body=br;}else if(z.t==="C"){co=z.v;body=z.a===0?"":br+"⁰";}else if(z.t==="w"){co=-z.v/2;body=br+"²";}else{co=-z.v/6;body=br+"³";}
+  if(Math.abs(co)<1e-9)return;const sg=co<0?" − ":(s?" + ":"");const m=Math.abs(co);s+=sg+((Math.abs(m-1)<1e-9&&body)?"":fn(m))+body;});
+ return s||"0";}
+const cb=document.getElementById("cb"),xb=cb.getContext("2d");
+function beamDraw(){const c=beamCfg,P=+bP.value||0,a=+ba.value*c.L;bav.textContent=f2(a)+" m";
+ const loads=c.loads.slice();if(P)loads.push(["P",a,0,-P]);
+ const r=beamSolve(c,loads);
+ const keys=new Set([0,c.L,c.A,c.B]);loads.forEach(l=>{keys.add(l[1]);if(l[0]==="w")keys.add(l[2]);});
+ const xs=[];for(let i=0;i<=1600;i++)xs.push(i*c.L/1600);[...keys].forEach(k=>{xs.push(k-1e-7);xs.push(k);});
+ const X=xs.filter(x=>x>=0&&x<=c.L).sort((p,q)=>p-q);const V=X.map(x=>internal(c,loads,r,x));
+ xb.clearRect(0,0,720,470);const ox=50,s=620/c.L,Xp=x=>ox+s*x,by=95;
+ // δοκός και στηρίξεις
+ xb.fillStyle="#B8C7D1";xb.strokeStyle="#173448";xb.lineWidth=1.2;xb.fillRect(Xp(0),by-6,s*c.L,12);xb.strokeRect(Xp(0),by-6,s*c.L,12);
+ tri(xb,Xp(c.A),by+6,false);tri(xb,Xp(c.B),by+6,true);lab(xb,"A",Xp(c.A)-18,by+30,"#173448","600 13px system-ui");lab(xb,"B",Xp(c.B)+10,by+30,"#173448","600 13px system-ui");
+ for(const l of loads){if(l[0]==="P"){const m=Math.hypot(l[2],l[3]);const ux=l[2]/m,uy=l[3]/m;const col=(P&&l===loads[loads.length-1])?"#098A8A":"#C62828";
+   arrow(xb,Xp(l[1])-ux*45,by-8+uy*45,Xp(l[1]),by-8,col);lab(xb,fn(m)+" kN",Xp(l[1])+5-ux*45,by-56,col,"12px system-ui");}
+  else if(l[0]==="C"){arcM(xb,Xp(l[1]),by-22,l[2]<0,"#6A1B9A");lab(xb,fn(Math.abs(l[2]))+" kN·m",Xp(l[1])-24,by-42,"#6A1B9A","12px system-ui");}
+  else{const n=Math.max(3,Math.round((l[2]-l[1])*s/30));for(let i=0;i<=n;i++){const x=l[1]+(l[2]-l[1])*i/n,h=8+2.2*wfun(l,x);arrow(xb,Xp(x),by-8-h,Xp(x),by-8,"#C62828",1.3);}
+   xb.beginPath();xb.moveTo(Xp(l[1]),by-16-2.2*l[3]);xb.lineTo(Xp(l[2]),by-16-2.2*l[4]);xb.stroke();lab(xb,fn(Math.max(l[3],l[4]))+" kN/m",Xp((l[1]+l[2])/2)-25,by-22-2.2*Math.max(l[3],l[4]),"#C62828","12px system-ui");}}
+ // διαγράμματα
+ const plot=(k,y0,hh,col,name,down)=>{const vals=V.map(v=>v[k]);const mm=Math.max(1e-9,...vals.map(Math.abs));const sc=hh/mm*(down?1:-1);
+  xb.strokeStyle="#9aa7b0";xb.lineWidth=1;xb.beginPath();xb.moveTo(Xp(0),y0);xb.lineTo(Xp(c.L),y0);xb.stroke();
+  xb.fillStyle=col+"2e";xb.strokeStyle=col;xb.lineWidth=1.6;xb.beginPath();xb.moveTo(Xp(0),y0);X.forEach((x,i)=>xb.lineTo(Xp(x),y0+vals[i]*sc));xb.lineTo(Xp(c.L),y0);xb.closePath();xb.fill();xb.stroke();
+  lab(xb,name,6,y0-hh+4,col,"600 13px system-ui");
+  let im=0,in_=0;vals.forEach((v,i)=>{if(v>vals[im])im=i;if(v<vals[in_])in_=i;});
+  [im,in_].forEach(i=>{if(Math.abs(vals[i])>1e-6)lab(xb,f2(vals[i]),Math.min(660,Xp(X[i])+4),y0+vals[i]*sc+(vals[i]*sc>0?14:-4),col,"12px system-ui");});
+  return[vals[im],X[im],vals[in_],X[in_]];};
+ plot(1,235,55,"#1565C0","Q");const m=plot(2,375,75,"#6A1B9A","M",true);
+ br.innerHTML=`A<sub>x</sub> = ${f2(r.Ax)} · A<sub>y</sub> = ${f2(r.Ay)} · B<sub>y</sub> = ${f2(r.By)} kN<br>`+(m[0]>5e-3?`M<sup>+</sup><sub>max</sub> = ${f2(m[0])} kN·m στο x = ${f2(m[1])} m`:"")+(m[0]>5e-3&&m[2]<-5e-3?" · ":"")+(m[2]<-5e-3?`M<sup>−</sup><sub>max</sub> = ${f2(m[2])} kN·m στο x = ${f2(m[3])} m`:"");
+ const Mend=internal(c,loads,r,c.L-1e-9)[2]+(loads.some(l=>l[0]==="C"&&Math.abs(l[1]-c.L)<1e-9)?0:0);
+ bm.innerHTML="M(x) = "+macString(c,loads,r)+"  [kN·m]<br><span style='font:14px system-ui;color:#657982'>Έλεγχος στο δεξί άκρο: M("+fn(c.L)+") = "+f2(Mend)+" kN·m</span>";}
+bp.onchange=()=>{beamCfg=PRE[bp.value];if(bp.value==="ss"&&(+bP.value||0)===0)bP.value=50;beamDraw();};bP.oninput=beamDraw;ba.oninput=beamDraw;beamDraw();
+// ------------------------------------------------ πλαίσιο
+const cf=document.getElementById("cf"),xf=cf.getContext("2d");
+function frameDraw(){const q=+fq.value||0,H=+fH.value||0,L=Math.max(1,+fL.value||6),h=Math.max(1,+fh.value||4);
+ const Dy=(q*L*L/2+H*h)/L,Ay=q*L-Dy,Ax=-H;const Mb=x=>H*h+Ay*x-q*x*x/2;
+ xf.clearRect(0,0,720,360);const s=Math.min(330/L,230/h),ox=230,oy=300,P=(x,y)=>[ox+s*x,oy-s*y];
+ // διάγραμμα M: θετικό = εσωτερική ίνα
+ const xs=[...Array(81)].map((_,i)=>i*L/80),ys=[...Array(41)].map((_,i)=>i*h/40);
+ const Mc=ys.map(y=>H*y),Mbv=xs.map(Mb);const mm=Math.max(1e-9,...Mc.map(Math.abs),...Mbv.map(Math.abs)),k=90/mm;
+ xf.fillStyle="rgba(106,27,154,.16)";xf.strokeStyle="#6A1B9A";xf.lineWidth=1.6;
+ xf.beginPath();xf.moveTo(...P(0,0));ys.forEach((y,i)=>{const p=P(0,y);xf.lineTo(p[0]+Mc[i]*k,p[1]);});xf.lineTo(...P(0,h));xf.closePath();xf.fill();xf.stroke();
+ xf.beginPath();xf.moveTo(...P(0,h));xs.forEach((x,i)=>{const p=P(x,h);xf.lineTo(p[0],p[1]+Mbv[i]*k);});xf.lineTo(...P(L,h));xf.closePath();xf.fill();xf.stroke();
+ // φορέας
+ xf.strokeStyle="#173448";xf.lineWidth=5;xf.beginPath();xf.moveTo(...P(0,0));xf.lineTo(...P(0,h));xf.lineTo(...P(L,h));xf.lineTo(...P(L,0));xf.stroke();
+ xf.setLineDash([5,4]);xf.lineWidth=1;xf.strokeStyle="#657982";xf.beginPath();xf.moveTo(P(0,0)[0]+6,P(0,0)[1]);xf.lineTo(P(0,h)[0]+6,P(0,h)[1]+6);xf.lineTo(P(L,h)[0]-6,P(L,h)[1]+6);xf.lineTo(P(L,0)[0]-6,P(L,0)[1]);xf.stroke();xf.setLineDash([]);
+ tri(xf,...P(0,0),false);tri(xf,...P(L,0),true);
+ for(let i=0;i<=12;i++){const p=P(i*L/12,h);arrow(xf,p[0],p[1]-34,p[0],p[1]-5,"#C62828",1.3);}
+ if(Math.abs(H)>1e-9){const p=P(0,h);H>0?arrow(xf,p[0]-60,p[1],p[0]-5,p[1],"#C62828"):arrow(xf,p[0]-5,p[1],p[0]-60,p[1],"#C62828");lab(xf,f2(Math.abs(H))+" kN",p[0]-90,p[1]-8,"#C62828","12px system-ui");}
+ lab(xf,"q = "+f2(q)+" kN/m",P(L/2,h)[0]-40,P(0,h)[1]-40,"#C62828","13px system-ui");
+ lab(xf,"A",P(0,0)[0]-22,P(0,0)[1]+4,"#173448","600 13px system-ui");lab(xf,"B",P(0,h)[0]-20,P(0,h)[1]+18,"#173448","600 13px system-ui");lab(xf,"Γ",P(L,h)[0]+8,P(L,h)[1]+18,"#173448","600 13px system-ui");lab(xf,"Δ",P(L,0)[0]+10,P(L,0)[1]+4,"#173448","600 13px system-ui");
+ let ib=0;Mbv.forEach((v,i)=>{if(Math.abs(v)>Math.abs(Mbv[ib]))ib=i;});const xm=q>0?Ay/q:null;
+ const MB=H*h;lab(xf,"M = "+f2(MB),P(0,h)[0]-95,P(0,h)[1]+40,"#6A1B9A","600 13px system-ui");
+ let txt=`A<sub>x</sub> = ${f2(Ax)} · A<sub>y</sub> = ${f2(Ay)} · Δ<sub>y</sub> = ${f2(Dy)} kN<br>M<sub>B</sub> = ${f2(MB)} kN·m (${MB>=0?"εσωτερική":"εξωτερική"} ίνα, ίδια τιμή στον στύλο και στη δοκό)`;
+ if(xm!==null&&xm>0&&xm<L)txt+=`<br>στη δοκό Q = 0 στο x = ${f2(xm)} m: M = ${f2(Mb(xm))} kN·m`;
+ txt+=`<br>στύλος ΓΔ: N = ${f2(-Dy)} kN, M = 0`;fr.innerHTML=txt;}
+["fq","fH","fL","fh"].forEach(i=>document.getElementById(i).oninput=frameDraw);frameDraw();
+// ------------------------------------------------ περιβάλλουσα
+const ce=document.getElementById("ce"),xe=ce.getContext("2d");let ENV=null,envKey="";
+function envReset(){ENV=null;envDraw();}
+function envDraw(){const L=Math.max(1,+eL.value||10),g=+eg.value||0,P=+eP.value||0,a=+ea.value*L;eav.textContent=f2(a)+" m";
+ const key=[L,g,P].join();if(key!==envKey){ENV=null;envKey=key;}
+ const n=200,xs=[...Array(n+1)].map((_,i)=>i*L/n);
+ const M=xs.map(x=>g*x*(L-x)/2+(x<=a?P*(L-a)*x/L:P*a*(L-x)/L));
+ if(!ENV)ENV=M.slice();else ENV=ENV.map((v,i)=>Math.max(v,M[i]));
+ const th=xs.map(x=>(g/2+P/L)*x*(L-x));const mm=Math.max(1e-9,...th),ox=50,s=620/L,by=70,k=220/mm,Xp=x=>ox+s*x;
+ xe.clearRect(0,0,720,330);
+ xe.fillStyle="#B8C7D1";xe.strokeStyle="#173448";xe.lineWidth=1.2;xe.fillRect(Xp(0),by-6,s*L,12);xe.strokeRect(Xp(0),by-6,s*L,12);tri(xe,Xp(0),by+6,false);tri(xe,Xp(L),by+6,true);
+ xe.fillStyle="#098A8A";xe.fillRect(Xp(a)-16,by-30,32,16);arrow(xe,Xp(a),by-14,Xp(a),by-7,"#098A8A");lab(xe,"P",Xp(a)-4,by-34,"#098A8A","600 13px system-ui");
+ const y0=by+25;xe.strokeStyle="#9aa7b0";xe.lineWidth=1;xe.beginPath();xe.moveTo(Xp(0),y0);xe.lineTo(Xp(L),y0);xe.stroke();
+ xe.fillStyle="rgba(106,27,154,.14)";xe.beginPath();xe.moveTo(Xp(0),y0);xs.forEach((x,i)=>xe.lineTo(Xp(x),y0+ENV[i]*k));xe.lineTo(Xp(L),y0);xe.closePath();xe.fill();
+ xe.setLineDash([6,4]);xe.strokeStyle="#173448";xe.beginPath();xs.forEach((x,i)=>i?xe.lineTo(Xp(x),y0+th[i]*k):xe.moveTo(Xp(x),y0+th[i]*k));xe.stroke();xe.setLineDash([]);
+ xe.strokeStyle="#6A1B9A";xe.lineWidth=2;xe.beginPath();xs.forEach((x,i)=>i?xe.lineTo(Xp(x),y0+M[i]*k):xe.moveTo(Xp(x),y0+M[i]*k));xe.stroke();
+ const ia=Math.round(a/L*n);lab(xe,f2(M[ia]),Math.min(650,Xp(a)+5),y0+M[ia]*k+16,"#6A1B9A","600 12px system-ui");
+ const mi=M.indexOf(Math.max(...M));
+ er.innerHTML=`ροπή κάτω από το φορτίο: M(${f2(a)}) = ${f2(M[ia])} kN·m · μέγιστη ροπή της θέσης: ${f2(M[mi])} kN·m στο x = ${f2(xs[mi])} m<br>περιβάλλουσα στο μέσο: ${f2((g/2+P/L)*L*L/4)} kN·m (απόλυτο μέγιστο)`;}
+["eL","eg","eP","ea"].forEach(i=>document.getElementById(i).oninput=envDraw);envDraw();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py){ py=await loadPyodide(); }
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
