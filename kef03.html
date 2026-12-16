@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 3: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 3: Ισορροπία υλικού σημείου</h1></header>
+<main>
+<p>Ο κώδικας του κεφαλαίου τρέχει εδώ, στον browser, χωρίς εγκατάσταση. Αλλάξτε ένα σημείο ή ένα φορτίο και πατήστε «Τρέξε». Η πρώτη εκτέλεση φορτώνει την Python και κρατά μερικά δευτερόλεπτα.</p>
+<h2 id="ring">Παράδειγμα 3.6: δακτύλιος με τρία συρματόσχοινα</h2>
+<p>Ο δακτύλιος A είναι στην αρχή των αξόνων. Δώστε τα άκρα B, C, D των συρματόσχοινων (m) και το βάρος W (kN). Οι τάσεις υπολογίζονται αμέσως, με τον κανόνα του Cramer.</p>
+<div class="ring">
+<span></span><b>x</b><b>y</b><b>z</b>
+<b>B</b><input id="Bx" value="-4"><input id="By" value="-4"><input id="Bz" value="7">
+<b>C</b><input id="Cx" value="6"><input id="Cy" value="-2"><input id="Cz" value="3">
+<b>D</b><input id="Dx" value="-2"><input id="Dy" value="6"><input id="Dz" value="3">
+<b>W</b><input id="W" value="3"><span>kN</span><span></span>
+</div>
+<div class="res" id="rr"></div>
+<p><a class="ar" href="ar.html?m=ring3_model">Δες τον δακτύλιο σε AR</a> <a class="ar" href="ar.html?m=ring3_fbd">ΔΕΣ σε AR</a></p>
+<h2 id="code">Παραδείγματα 3.6 και 3.8: η συνάρτηση particle</h2>
+<textarea id="c1" rows="26">import numpy as np
+
+def particle(A, ends, known):
+    &quot;&quot;&quot;Ισορροπία υλικού σημείου στο A με n άγνωστες δυνάμεις κατά
+    τις γραμμές A-&gt;P (P στη λίστα ends) και γνωστές δυνάμεις known.
+    Επιστρέφει τα μέτρα (θετικό = εφελκυσμός).&quot;&quot;&quot;
+    A = np.asarray(A, float)
+    U = np.column_stack([(P - A) / np.linalg.norm(P - A)
+                         for P in np.asarray(ends, float)])   # Βήμα 3
+    b = -np.sum(known, axis=0)                                # Σ F = 0
+    if abs(np.linalg.det(U)) &lt; 1e-9:
+        raise ValueError(&quot;det = 0: ακατάλληλη διάταξη&quot;)
+    return np.linalg.solve(U, b)                              # Βήμα 5
+
+# Παράδειγμα 3.6: σημεία σε m, βάρος σε kN
+T = particle([0, 0, 0], [[-4, -4, 7], [6, -2, 3], [-2, 6, 3]],
+             [[0, 0, -3.0]])
+print(&quot;T_B, T_C, T_D =&quot;, T.round(2), &quot;kN&quot;)
+
+# Παράδειγμα 3.8: τάσεις για W = 1 kN και μέγιστο βάρος
+r = particle([0, 0, 0], [[-4, 0, 3], [2, -3, 6], [2, 3, 6]],
+             [[0, 0, -1.0]])
+print(&quot;T/W =&quot;, r.round(4), &quot; W_max =&quot;, round(1.5 / r.max(), 2), &quot;kN&quot;)
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<h2 id="springs">Παράδειγμα 3.9: μη γραμμική ισορροπία με brentq</h2>
+<textarea id="c2" rows="20">import numpy as np
+from scipy.optimize import brentq
+
+k, L, W = 500.0, 1.0, 5 * 9.81      # N/m, m, N (Παράδειγμα 3.9)
+
+def f(d):
+    &quot;&quot;&quot;Υπόλοιπο της ΣFy = 0 για βύθιση d (m).&quot;&quot;&quot;
+    Lc = np.hypot(L, d)               # μήκος κάθε ελατηρίου
+    Fs = k * (Lc - L)                 # δύναμη ελατηρίου, F = k s
+    return 2 * Fs * d / Lc - W        # 2 F sinθ - W
+
+d = brentq(f, 1e-6, 2.0)            # ρίζα ανάμεσα σε 0 και 2 m
+Lc = np.hypot(L, d)
+print(f&quot;d = {d*1000:.2f} mm, F_s = {k*(Lc-L):.2f} N, &quot;
+      f&quot;θ = {np.degrees(np.arctan(d/L)):.2f}°&quot;)
+print(&quot;έλεγχος f(d) =&quot;, round(f(d), 9))
+</textarea>
+<button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+</main>
+<script>
+function ringSolve(){
+  const v=id=>parseFloat(document.getElementById(id).value.replace(",","."));
+  const P=["B","C","D"].map(n=>[v(n+"x"),v(n+"y"),v(n+"z")]), W=v("W");
+  const U=P.map(p=>{const L=Math.hypot(...p);return p.map(c=>c/L);});   // στήλες
+  const det=(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])-b[0]*(a[1]*c[2]-a[2]*c[1])+c[0]*(a[1]*b[2]-a[2]*b[1]);
+  const b=[0,0,W], D=det(U[0],U[1],U[2]), out=document.getElementById("rr");
+  if(!isFinite(D)){out.textContent="Συμπληρώστε όλα τα πεδία.";return;}
+  if(Math.abs(D)<1e-9){out.textContent="det U = 0: ακατάλληλη διάταξη, τα καλώδια είναι συνεπίπεδα.";return;}
+  const T=[det(b,U[1],U[2]),det(U[0],b,U[2]),det(U[0],U[1],b)].map(x=>x/D);
+  const f=x=>x.toFixed(2).replace(".",",");
+  let s=`T_B = ${f(T[0])} kN,  T_C = ${f(T[1])} kN,  T_D = ${f(T[2])} kN   (det U = ${D.toFixed(4).replace(".",",")})`;
+  if(T.some(t=>t<0)) s+="\nΑρνητική τάση: το καλώδιο θα χαλάρωνε, η διάταξη δεν ισορροπεί έτσι.";
+  out.textContent=s; out.style.whiteSpace="pre-wrap";
+}
+document.querySelectorAll(".ring input").forEach(i=>i.oninput=ringSolve); ringSolve();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+async function run(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py) py=await loadPyodide();
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
