@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 5: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 5: Ισοδύναμα συστήματα και συνισταμένες</h1></header>
+<main>
+<p>Ο κώδικας του κεφαλαίου τρέχει εδώ, στον browser, χωρίς εγκατάσταση. Η πρώτη εκτέλεση φορτώνει την Python και κρατά μερικά δευτερόλεπτα.</p>
+<h2 id="funicular">Παράδειγμα 5.6: σχοινοπολύγωνο</h2>
+<p>Μετακινήστε τον πόλο H με τους ρυθμιστές. Το σχοινοπολύγωνο (πράσινο) αλλάζει, αλλά η τομή της πρώτης και της τελευταίας πλευράς μένει πάντα πάνω στην ίδια γραμμή δράσης της συνισταμένης (κόκκινη διακεκομμένη).</p>
+<label>H<sub>x</sub> = <b id="hxv"></b> kN</label><input type="range" id="hx" min="-10" max="10" step="0.5" value="6">
+<label>H<sub>y</sub> = <b id="hyv"></b> kN</label><input type="range" id="hy" min="-12" max="2" step="0.5" value="-5">
+<label>ύψος αφετηρίας y<sub>0</sub> = <b id="y0v"></b> m</label><input type="range" id="y0" min="0.5" max="4" step="0.1" value="2.8">
+<canvas id="cf" width="720" height="380"></canvas>
+<div class="res" id="fr"></div>
+<h2 id="distributed">Παραδείγματα 5.7 και 5.8: κατανεμημένο φορτίο</h2>
+<p>Τραπεζοειδές φορτίο από w<sub>1</sub> έως w<sub>2</sub> σε μήκος L. Η συνισταμένη ισούται με το εμβαδόν και ασκείται στο κεντροειδές.</p>
+<label>w<sub>1</sub> = <b id="w1v"></b> kN/m</label><input type="range" id="w1" min="0" max="10" step="0.5" value="2">
+<label>w<sub>2</sub> = <b id="w2v"></b> kN/m</label><input type="range" id="w2" min="0" max="10" step="0.5" value="5">
+<label>L = <b id="Lv"></b> m</label><input type="range" id="L" min="1" max="10" step="0.5" value="5">
+<canvas id="cd" width="720" height="260"></canvas>
+<div class="res" id="dr"></div>
+<h2 id="code">Παραδείγματα 5.2, 5.3 και 5.5: η συνάρτηση reduce</h2>
+<textarea id="c1" rows="24">import numpy as np
+
+def reduce(forces, couples=(), P=(0, 0, 0)):
+    """Αναγωγή στο P: forces = [(r, F), ...], couples = [M, ...].
+    Επιστρέφει F_R, M_RP και τον κοχλία (M_par, βήμα p, σημείο άξονα)."""
+    P = np.asarray(P, float)
+    FR = sum(np.asarray(F, float) for _, F in forces)
+    M = sum(np.cross(np.asarray(r, float) - P, F) for r, F in forces)
+    M = M + sum((np.asarray(c, float) for c in couples), np.zeros(3))
+    F2 = FR @ FR
+    if F2 &lt; 1e-12:                      # μόνο ζεύγος
+        return FR, M, None
+    p = (M @ FR) / F2                   # βήμα του κοχλία
+    rP = P + np.cross(FR, M) / F2       # σημείο του άξονα
+    return FR, M, (p * np.sqrt(F2), p, rP)
+
+# Παράδειγμα 5.2: φορέας OABC
+FR, M, w = reduce([([0, 0, 4], [0, 3, 0]), ([3, 0, 4], [0, 0, -6]),
+                   ([3, 2, 4], [-3, 2, -4])], couples=[[-4, 0, 0]])
+print("5.2  F_R =", FR, " M_RO =", M)
+# Παράδειγμα 5.5: κοχλίας
+FR, M, (Mp, p, rP) = reduce([([0, 0, 2], [8, 0, 0]), ([3, 0, 0], [0, 6, 0]),
+                             ([3, 2, 0], [0, 0, -4])])
+print("5.5  M_par = %.2f kN.m, p = %.4f m, P =" % (Mp, p), rP.round(3))
+# Παράδειγμα 5.3 στο επίπεδο (z = 0): τομή με τον άξονα x
+s, c = np.sin(np.radians(60)), np.cos(np.radians(60))
+FR, M, _ = reduce([([1, 0, 0], [0, -6, 0]), ([3, 0, 0], [4 * c, -4 * s, 0]),
+                   ([5, 0, 0], [0, -8, 0]), ([8, 0, 0], [0, -3, 0])],
+                  couples=[[0, 0, -10]])
+print("5.3  x = M_z / F_y = %.2f m" % (M[2] / FR[1]))
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<h2 id="fcode">Παράδειγμα 5.6: σχοινοπολύγωνο με κώδικα</h2>
+<textarea id="c2" rows="20">import numpy as np
+
+def funicular(lines, F, pole, y0):
+    """Σχοινοπολύγωνο: lines = σημεία των γραμμών δράσης, F = δυνάμεις,
+    pole = πόλος, y0 = ύψος του πρώτου σημείου στη γραμμή της F1.
+    Επιστρέφει την τομή x της συνισταμένης με τον άξονα x."""
+    a = np.vstack([[0, 0], np.cumsum(F, axis=0)])       # κορυφές δυναμοπολυγώνου
+    rays = a - pole                                       # ακτίνες 0..n
+    def meet(p, d, q, e):                                 # τομή δύο ευθειών
+        s = np.linalg.solve(np.column_stack([d, -e]), q - p)[0]
+        return p + s * d
+    S = [lines[0] + F[0] / np.linalg.norm(F[0]) * -y0]   # κορυφή στη γραμμή της F1
+    for i in range(1, len(F)):
+        S.append(meet(S[-1], rays[i], lines[i], F[i]))
+    R = meet(S[0], rays[0], S[-1], rays[-1])              # πρώτη και τελευταία πλευρά
+    return meet(R, a[-1], np.zeros(2), np.array([1.0, 0]))[0]
+
+c, s = np.cos(np.radians(60)), np.sin(np.radians(60))
+F = np.array([[0, -4], [-6 * c, -6 * s], [0, -3.0]])     # Παράδειγμα 5.6
+lines = np.array([[1, 0], [3, 0], [5, 0.0]])
+for pole in ([6, -5], [8, -2], [-7, -6]):
+    x = funicular(lines, F, np.array(pole, float), 2.8)
+    print("πόλος", pole, " -&gt;  x_R = %.4f m" % x)
+M = sum(r[0] * f[1] - r[1] * f[0] for r, f in zip(lines, F))
+print("αναλυτικά: x_R = %.4f m" % (M / F[:, 1].sum()))
+</textarea>
+<button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
+<h2 id="load">Παράδειγμα 5.9 και Άσκηση 5-39: ολοκλήρωση φορτίου</h2>
+<textarea id="c3" rows="18">import numpy as np
+from scipy.integrate import quad, simpson
+
+def resultant(w, a, b, n=None):
+    """Συνισταμένη και θέση κατανεμημένου φορτίου w(x) στο [a, b].
+    Με n: κανόνας Simpson σε n διαστήματα (π.χ. για μετρήσεις)."""
+    if n is None:
+        R = quad(w, a, b)[0]; M = quad(lambda x: x * w(x), a, b)[0]
+    else:
+        x = np.linspace(a, b, n + 1); R = simpson(w(x), x=x); M = simpson(x * w(x), x=x)
+    return R, M / R
+
+print("5.9   R = %.2f kN, x = %.2f m" % resultant(lambda x: 9 * (x / 4) ** 2, 0, 4))
+print("5.9   Simpson 8:  R = %.2f, x = %.2f" % resultant(lambda x: 9 * (x / 4) ** 2, 0, 4, 8))
+w = lambda x: 6 * np.exp(-x / 3)            # Άσκηση 5-39
+for n in (2, 6, 20):
+    print("5-39  Simpson %2d: R = %.4f kN" % ((n,) + resultant(w, 0, 6, n)[:1]))
+print("5-39  ακριβές:   R = %.4f kN, x = %.4f m" % resultant(w, 0, 6))
+</textarea>
+<button onclick="run('c3','o3')">Τρέξε</button><pre id="o3"></pre>
+<p><a class="ar" href="ar.html?m=slab5_model">Η πλάκα του Παραδείγματος 5.4 σε AR</a> <a class="ar" href="ar.html?m=slab5_fbd">Φορτία και συνισταμένη σε AR</a></p>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+</main>
+<script>
+const f2=v=>v.toFixed(2).replace(".",",");
+function arr(cx,x1,y1,x2,y2,c,w){cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
+ const a=Math.atan2(y2-y1,x2-x1),h=10;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));cx.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));cx.fill();}
+function line(cx,p,q,c,w,dash){cx.setLineDash(dash||[]);cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke();cx.setLineDash([]);}
+function meet(p,d,q,e){const det=d[0]*(-e[1])-(-e[0])*d[1];const r=[q[0]-p[0],q[1]-p[1]];const s=(r[0]*(-e[1])-(-e[0])*r[1])/det;return [p[0]+s*d[0],p[1]+s*d[1]];}
+// σχοινοπολύγωνο
+const cf=document.getElementById("cf"),xf=cf.getContext("2d");
+const c60=Math.cos(Math.PI/3),s60=Math.sin(Math.PI/3);
+const F=[[0,-4],[-6*c60,-6*s60],[0,-3]],X=[[1,0],[3,0],[5,0]];
+function fun(){
+ const H=[+hx.value,+hy.value],y0=+document.getElementById("y0").value;
+ hxv.textContent=f2(H[0]);hyv.textContent=f2(H[1]);y0v.textContent=f2(y0);
+ xf.clearRect(0,0,720,380);
+ const a=[[0,0]];F.forEach(f=>a.push([a[a.length-1][0]+f[0],a[a.length-1][1]+f[1]]));
+ const rays=a.map(p=>[p[0]-H[0],p[1]-H[1]]);
+ const S=[[X[0][0],y0]];
+ for(let i=1;i<3;i++)S.push(meet(S[i-1],rays[i],X[i],F[i]));
+ const R=meet(S[0],rays[0],S[2],rays[3]);const FR=a[3];
+ const xR=meet(R,FR,[0,0],[1,0])[0];
+ const k=55,ox=40,oy=300,P=v=>[ox+k*v[0],oy-k*v[1]];
+ xf.fillStyle="#DCE8EF";xf.fillRect(ox,oy,6*k,8);xf.strokeStyle="#173448";xf.strokeRect(ox,oy,6*k,8);
+ X.forEach((x,i)=>{const u=[F[i][0]/Math.hypot(...F[i]),F[i][1]/Math.hypot(...F[i])];line(xf,P([x[0]-u[0]*5,x[1]-u[1]*5]),P([x[0]+u[0]*.3,x[1]+u[1]*.3]),"#c9d3d9",1,[3,3]);
+  const t=P([x[0]-u[0]*1.3,x[1]-u[1]*1.3]),h=P(x);arr(xf,t[0],t[1],h[0],h[1],"#C62828",3);xf.fillStyle="#C62828";xf.font="13px system-ui";xf.fillText("F"+(i+1),t[0]+4,t[1]-4);});
+ const g="#098A8A";const u0=rays[0].map(c=>c/Math.hypot(...rays[0])),u3=rays[3].map(c=>c/Math.hypot(...rays[3]));
+ line(xf,P([S[0][0]+u0[0]*1.2,S[0][1]+u0[1]*1.2]),P(S[0]),g,2.5);line(xf,P(S[0]),P(S[1]),g,2.5);line(xf,P(S[1]),P(S[2]),g,2.5);line(xf,P(S[2]),P([S[2][0]-u3[0]*1,S[2][1]-u3[1]*1]),g,2.5);
+ line(xf,P(S[0]),P(R),g,1.2,[5,4]);line(xf,P(S[2]),P(R),g,1.2,[5,4]);
+ line(xf,P(R),P([xR,0]),"#C62828",1.5,[6,4]);xf.fillStyle="#C62828";const pr=P(R);xf.beginPath();xf.arc(pr[0],pr[1],5,0,7);xf.fill();
+ const px=P([xR,0]);xf.beginPath();xf.arc(px[0],px[1]+4,4,0,7);xf.fill();
+ // δυναμοπολύγωνο
+ const q=17,qx=520,qy=30,Q=v=>[qx+q*v[0],qy-q*v[1]];
+ for(let i=0;i<3;i++){const s=Q(a[i]),e=Q(a[i+1]);arr(xf,s[0],s[1],e[0],e[1],"#C62828",2.5);}
+ a.forEach(p=>line(xf,Q(H),Q(p),g,1.2));const qh=Q(H);xf.fillStyle=g;xf.beginPath();xf.arc(qh[0],qh[1],5,0,7);xf.fill();xf.fillText("H",qh[0]+7,qh[1]+4);
+ const s0=Q(a[0]),s3=Q(a[3]);arr(xf,s0[0],s0[1],s3[0],s3[1],"#7f1d1d",1.5);
+ fr.textContent=`F_R = ${f2(Math.hypot(...FR))} kN · η γραμμή δράσης τέμνει τη δοκό στο x = ${f2(xR)} m (ανεξάρτητα από τον πόλο)`;
+}
+["hx","hy","y0"].forEach(i=>document.getElementById(i).oninput=fun);fun();
+// κατανεμημένο
+const cd=document.getElementById("cd"),xd=cd.getContext("2d");
+function dist(){
+ const w1=+document.getElementById("w1").value,w2=+document.getElementById("w2").value,L=+document.getElementById("L").value;
+ w1v.textContent=f2(w1);w2v.textContent=f2(w2);Lv.textContent=f2(L);
+ xd.clearRect(0,0,720,260);const k=60,ox=40,oy=200,s=12;
+ xd.fillStyle="#DCE8EF";xd.fillRect(ox,oy,L*k,8);xd.strokeStyle="#173448";xd.strokeRect(ox,oy,L*k,8);
+ xd.fillStyle="rgba(198,40,40,.15)";xd.beginPath();xd.moveTo(ox,oy);xd.lineTo(ox,oy-w1*s);xd.lineTo(ox+L*k,oy-w2*s);xd.lineTo(ox+L*k,oy);xd.fill();
+ line(xd,[ox,oy-w1*s],[ox+L*k,oy-w2*s],"#C62828",1.5);
+ for(let i=0;i<=10;i++){const x=ox+L*k*i/10,w=w1+(w2-w1)*i/10;if(w*s>6)arr(xd,x,oy-w*s,x,oy-1,"#C62828",1);}
+ const R=(w1+w2)/2*L,xb=R>0?L*(w1+2*w2)/(3*(w1+w2)):0;
+ if(R>0){const X=ox+xb*k;arr(xd,X,oy-Math.max(w1,w2)*s-50,X,oy-(w1+(w2-w1)*xb/L)*s-2,"#173448",3);}
+ dr.textContent=`F_R = (w1 + w2)·L/2 = ${f2(R)} kN,  x̄ = L(w1 + 2w2)/(3(w1 + w2)) = ${f2(xb)} m`;
+}
+["w1","w2","L"].forEach(i=>document.getElementById(i).oninput=dist);dist();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py) py=await loadPyodide();
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
