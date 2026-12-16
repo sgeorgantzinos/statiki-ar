@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 9: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary{font-weight:600;cursor:pointer;color:#2E7D32}
+.models a.ar{margin-right:4px}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 9: Ροπές αδράνειας</h1></header>
+<main>
+<p>Διατομή Ι που αλλάζεις με το δάχτυλο, κύκλος Mohr που στρέφεται, ο κώδικας του κεφαλαίου στον browser και η συγκολλητή δοκός του Θέματος 9.Θ1 σε AR.</p>
+<p><a class="ar" href="ar.html?m=beam9_model">Η δοκός του Θέματος 9.Θ1 σε AR</a> <a class="ar" href="ar.html?m=beam9_fbd">με τις τάσεις κάμψης</a></p>
+<h2 id="section">Θέμα 9.Θ1: συγκολλητή διατομή Ι</h2>
+<p>Άλλαξε τα πέλματα και τον κορμό. Το κόκκινο σημείο είναι το κεντροειδές και η διακεκομμένη ο ουδέτερος άξονας. Δεξιά η κατανομή τάσεων σε κάμψη: η μεγαλύτερη τάση είναι στην ίνα που απέχει περισσότερο. Οι αρχικές τιμές είναι του Θέματος 9.Θ1.</p>
+<div class="ring">
+<b></b><b>πλάτος (mm)</b><b>πάχος (mm)</b><b></b>
+<b>πάνω πέλμα</b><input id="bt" type="number" value="300"><input id="tt" type="number" value="20"><span></span>
+<b>κορμός</b><input id="hw" type="number" value="560" title="ύψος κορμού"><input id="tw" type="number" value="10"><span>ύψος, πάχος</span>
+<b>κάτω πέλμα</b><input id="bb" type="number" value="200"><input id="tb" type="number" value="20"><span></span>
+</div>
+<canvas id="cs" width="720" height="420"></canvas>
+<div class="res" id="sr"></div>
+<h2 id="mohr">Κύκλος Mohr: στρέψε τους άξονες</h2>
+<p>Δώσε τις ροπές ως προς τους κεντροειδείς άξονες (σε 10⁶ mm⁴) και στρέψε τους άξονες u, v. Το σημείο στον κύκλο στρέφεται κατά 2θ με την ίδια φορά. Οι αρχικές τιμές είναι του γωνιακού των Παραδειγμάτων 9.7 και 9.8.</p>
+<div class="ring">
+<b>I<sub>x</sub></b><input id="mx" type="number" step="0.01" value="4.92"><b>I<sub>y</sub></b><input id="my" type="number" step="0.01" value="1.72">
+<b>I<sub>xy</sub></b><input id="mxy" type="number" step="0.01" value="-1.60"><span></span><span></span>
+</div>
+<label>γωνία θ = <b id="thv"></b>°</label><input type="range" id="th" min="-90" max="90" step="0.5" value="30">
+<canvas id="cm" width="720" height="400"></canvas>
+<div class="res" id="mr"></div>
+<h2 id="code">Ροπές αδράνειας σύνθετων διατομών</h2>
+<textarea id="c1" rows="44"># Κεφ. 9: ροπές αδράνειας σύνθετων διατομών με τον υπολογιστή
+import math
+
+def section(rects):
+    """rects: λίστα (x, y, b, h, s) με (x, y) την κάτω αριστερή γωνία, s=+1 ή -1 (οπή)."""
+    A = sum(s * b * h for x, y, b, h, s in rects)
+    xc = sum(s * b * h * (x + b / 2) for x, y, b, h, s in rects) / A
+    yc = sum(s * b * h * (y + h / 2) for x, y, b, h, s in rects) / A
+    Ix = Iy = Ixy = 0
+    for x, y, b, h, s in rects:
+        dx, dy = x + b / 2 - xc, y + h / 2 - yc          # Steiner
+        Ix += s * (b * h**3 / 12 + b * h * dy**2)
+        Iy += s * (h * b**3 / 12 + b * h * dx**2)
+        Ixy += s * (b * h * dx * dy)                     # ορθογώνιο: Ixy' = 0
+    return A, xc, yc, Ix, Iy, Ixy
+
+def principal(Ix, Iy, Ixy):
+    Iav, R = (Ix + Iy) / 2, math.hypot((Ix - Iy) / 2, Ixy)
+    th = 0.5 * math.degrees(math.atan2(-2 * Ixy, Ix - Iy))  # γωνία του Imax
+    return Iav + R, Iav - R, th
+
+# 1. Ταυ του Παραδείγματος 9.4
+A, xc, yc, Ix, Iy, Ixy = section([(0, 180, 200, 20, 1), (90, 0, 20, 180, 1)])
+print(f"Ταυ: y = {yc:.2f} mm, Ix = {Ix/1e6:.2f}e6, Iy = {Iy/1e6:.2f}e6 mm4")
+
+# 2. Γωνιακό των Παραδειγμάτων 9.7 και 9.8
+L = [(0, 0, 80, 20, 1), (0, 20, 20, 100, 1)]
+A, xc, yc, Ix, Iy, Ixy = section(L)
+Imax, Imin, th = principal(Ix, Iy, Ixy)
+print(f"Γωνιακό: C = ({xc:.2f}, {yc:.2f}), Ixy = {Ixy/1e6:.2f}e6")
+print(f"  Imax = {Imax/1e6:.3f}e6, Imin = {Imin/1e6:.3f}e6 mm4, θp = {th:.2f}°")
+
+# 3. Σάρωση γωνίας: ο μέγιστος Iu πρέπει να βγει στη θp
+def Iu(t):
+    t = math.radians(2 * t)
+    return (Ix + Iy) / 2 + (Ix - Iy) / 2 * math.cos(t) - Ixy * math.sin(t)
+best = max(range(0, 180), key=Iu)
+print(f"  σάρωση ανά 1°: max Iu = {Iu(best)/1e6:.3f}e6 στις {best}°")
+
+# 4. IPE 300 ως τρία ορθογώνια, σε σύγκριση με τον κατάλογο
+h, b, tw, tf = 300, 150, 7.1, 10.7
+ipe = [(-b / 2, 0, b, tf, 1), (-tw / 2, tf, tw, h - 2 * tf, 1), (-b / 2, h - tf, b, tf, 1)]
+A, xc, yc, Ix, Iy, Ixy = section(ipe)
+print(f"IPE 300 χωρίς καμπύλες: A = {A/100:.1f} cm2, Ix = {Ix/1e4:.0f} cm4"
+      f" (κατάλογος 53,8 και 8356: {100*(1-Ix/8356e4):.1f} % λιγότερο)")
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+</main>
+<script>
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
+const f0=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+function lab(cx,t,x,y,c,f){cx.fillStyle=c;cx.font=f||"14px system-ui";cx.fillText(t,x,y);}
+// ---------- διατομή Ι ----------
+const cs=document.getElementById("cs"),xs=cs.getContext("2d");
+function sec(){
+ const v=id=>Math.max(1,+document.getElementById(id).value||1);
+ const bt=v("bt"),tt=v("tt"),hw=v("hw"),tw=v("tw"),bb=v("bb"),tb=v("tb"),H=tb+hw+tt;
+ const R=[[bb,tb,tb/2],[tw,hw,tb+hw/2],[bt,tt,tb+hw+tt/2]];
+ const A=R.reduce((s,r)=>s+r[0]*r[1],0),yc=R.reduce((s,r)=>s+r[0]*r[1]*r[2],0)/A;
+ const Ix=R.reduce((s,r)=>s+r[0]*r[1]**3/12+r[0]*r[1]*(r[2]-yc)**2,0),Iy=R.reduce((s,r)=>s+r[1]*r[0]**3/12,0);
+ const Wt=Ix/(H-yc),Wb=Ix/yc;
+ xs.clearRect(0,0,720,420);const B=Math.max(bt,bb,tw),k=Math.min(340/H,300/B),cx0=220,oy=390,Q=(x,y)=>[cx0+k*x,oy-k*y];
+ xs.fillStyle="#DCE8EF";xs.strokeStyle="#173448";xs.lineWidth=1.5;
+ [[-bb/2,0,bb,tb],[-tw/2,tb,tw,hw],[-bt/2,tb+hw,bt,tt]].forEach(([x,y,w,h])=>{const p=Q(x,y+h);xs.fillRect(p[0],p[1],k*w,k*h);xs.strokeRect(p[0],p[1],k*w,k*h);});
+ let p=Q(0,yc);xs.setLineDash([8,5]);xs.strokeStyle="#C62828";xs.beginPath();xs.moveTo(30,p[1]);xs.lineTo(700,p[1]);xs.stroke();xs.setLineDash([]);
+ xs.fillStyle="#C62828";xs.beginPath();xs.arc(p[0],p[1],6,0,7);xs.fill();lab(xs,"C",p[0]+9,p[1]-8,"#C62828");
+ lab(xs,"ȳ = "+f2(yc)+" mm",30,p[1]-8,"#C62828");
+ // κατανομή τάσεων: σ ∝ (y - ȳ)
+ const sx=560,smax=Math.max(H-yc,yc),sk=120/smax,top=Q(0,H)[1],bot=Q(0,0)[1];
+ xs.strokeStyle="#173448";xs.lineWidth=1.5;xs.beginPath();xs.moveTo(sx,top);xs.lineTo(sx,bot);xs.stroke();
+ xs.fillStyle="rgba(198,40,40,.25)";xs.beginPath();xs.moveTo(sx,p[1]);xs.lineTo(sx-sk*(H-yc),top);xs.lineTo(sx,top);xs.fill();
+ xs.fillStyle="rgba(21,101,192,.25)";xs.beginPath();xs.moveTo(sx,p[1]);xs.lineTo(sx+sk*yc,bot);xs.lineTo(sx,bot);xs.fill();
+ xs.strokeStyle="#C62828";xs.beginPath();xs.moveTo(sx-sk*(H-yc),top);xs.lineTo(sx+sk*yc,bot);xs.stroke();
+ lab(xs,"θλίψη",sx-sk*(H-yc)-10,top-6,"#C62828");lab(xs,"εφελκυσμός",sx+4,bot+18,"#1565C0");
+ lab(xs,"σ = M/W",sx-30,20,"#173448","600 14px system-ui");
+ sr.innerHTML=`A = ${f0(A)} mm² (${f2(A*7.85e-3)} kg/m) · ȳ = ${f2(yc)} mm<br>I<sub>x'</sub> = ${f2(Ix/1e6)}·10⁶ mm⁴ · I<sub>y'</sub> = ${f2(Iy/1e6)}·10⁶ mm⁴<br>W<sub>πάνω</sub> = ${f0(Wt/1e3)} cm³ · W<sub>κάτω</sub> = ${f0(Wb/1e3)} cm³`;
+}
+["bt","tt","hw","tw","bb","tb"].forEach(i=>document.getElementById(i).oninput=sec);sec();
+// ---------- κύκλος Mohr ----------
+const cm=document.getElementById("cm"),xm=cm.getContext("2d");
+function mohr(){
+ const Ix=+mx.value,Iy=+my.value,Ixy=+mxy.value,t=+th.value;thv.textContent=t.toFixed(1).replace(".",",");
+ const Iav=(Ix+Iy)/2,R=Math.hypot((Ix-Iy)/2,Ixy),c=Math.cos(2*t*Math.PI/180),s=Math.sin(2*t*Math.PI/180);
+ const Iu=Iav+(Ix-Iy)/2*c-Ixy*s,Iv=Iav-(Ix-Iy)/2*c+Ixy*s,Iuv=(Ix-Iy)/2*s+Ixy*c;
+ const tp=0.5*Math.atan2(-2*Ixy,Ix-Iy)*180/Math.PI;
+ xm.clearRect(0,0,720,400);
+ // αριστερά: άξονες
+ const ax=130,ay=200,L=95,r=t*Math.PI/180,rp=tp*Math.PI/180;
+ const line=(a,l,col,w,txt)=>{xm.strokeStyle=col;xm.lineWidth=w;xm.beginPath();xm.moveTo(ax-l*Math.cos(a),ay+l*Math.sin(a));xm.lineTo(ax+l*Math.cos(a),ay-l*Math.sin(a));xm.stroke();if(txt)lab(xm,txt,ax+(l+6)*Math.cos(a),ay-(l+6)*Math.sin(a),col);};
+ line(0,L,"#9aa7b0",1.5,"x");line(Math.PI/2,L,"#9aa7b0",1.5,"y");
+ xm.setLineDash([6,4]);line(rp,L,"#C62828",1.2,"Imax");xm.setLineDash([]);
+ line(r,L,"#1565C0",2.5,"u");line(r+Math.PI/2,L,"#1565C0",2.5,"v");
+ // δεξιά: κύκλος
+ const Imx=Iav+R,sc=Math.min(400/Math.max(Imx,1e-9),150/Math.max(R,1e-9)),ox=280,oy=200,P=(I,J)=>[ox+sc*I,oy-sc*J];
+ xm.strokeStyle="#9aa7b0";xm.lineWidth=1;xm.beginPath();xm.moveTo(ox-5,oy);xm.lineTo(710,oy);xm.moveTo(ox,30);xm.lineTo(ox,370);xm.stroke();
+ lab(xm,"I",700,oy-6,"#657982");lab(xm,"Ixy",ox+6,40,"#657982");
+ let q=P(Iav,0);xm.strokeStyle="#173448";xm.lineWidth=2;xm.beginPath();xm.arc(q[0],q[1],sc*R,0,7);xm.stroke();
+ let a=P(Ix,Ixy),b=P(Iy,-Ixy);xm.strokeStyle="#9aa7b0";xm.beginPath();xm.moveTo(...a);xm.lineTo(...b);xm.stroke();
+ xm.fillStyle="#657982";xm.beginPath();xm.arc(a[0],a[1],5,0,7);xm.fill();lab(xm,"A (x)",a[0]+7,a[1]-7,"#657982");
+ a=P(Iu,Iuv);b=P(Iv,-Iuv);xm.strokeStyle="#1565C0";xm.lineWidth=2.5;xm.beginPath();xm.moveTo(...a);xm.lineTo(...b);xm.stroke();
+ xm.fillStyle="#1565C0";xm.beginPath();xm.arc(a[0],a[1],6,0,7);xm.fill();lab(xm,"u",a[0]+8,a[1]+16,"#1565C0");
+ [[Iav+R,"Imax"],[Iav-R,"Imin"]].forEach(([I,t])=>{const p=P(I,0);xm.fillStyle="#C62828";xm.beginPath();xm.arc(p[0],p[1],5,0,7);xm.fill();lab(xm,t,p[0]-14,p[1]+20,"#C62828");});
+ mr.innerHTML=`I<sub>u</sub> = ${f2(Iu)} · I<sub>v</sub> = ${f2(Iv)} · I<sub>uv</sub> = ${f2(Iuv)} (10⁶ mm⁴)<br>κέντρο ${f2(Iav)}, ακτίνα ${f2(R)} · I<sub>max</sub> = ${f2(Iav+R)} στις θ<sub>p</sub> = ${tp.toFixed(1).replace(".",",")}° · I<sub>min</sub> = ${f2(Iav-R)}`;
+}
+["mx","my","mxy","th"].forEach(i=>document.getElementById(i).oninput=mohr);mohr();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py){ py=await loadPyodide(); }
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
