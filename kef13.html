@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 13: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary{font-weight:600;cursor:pointer;color:#2E7D32}
+.models a.ar{margin-right:4px}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 13: Καλώδια</h1></header>
+<main>
+<p>Καλώδιο με συγκεντρωμένα φορτία που λύνεται ζωντανά με το θεώρημα του καλωδίου, παραβολικό καλώδιο κρεμαστής γέφυρας, σύγκριση αλυσοειδούς και παραβολής και ο κώδικας του κεφαλαίου στον browser.</p>
+<p><a class="ar" href="ar.html?m=bridge13_model">Η κρεμαστή γέφυρα του Παρ. 13.3 σε AR</a> <a class="ar" href="ar.html?m=bridge13_fbd">με τις δυνάμεις στις κορυφές</a></p>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+<h2 id="poly">Καλώδιο με συγκεντρωμένα φορτία</h2>
+<p>Το καλώδιο του Παραδείγματος 13.1: στηρίξεις A(0, 0) και B(12, 0). Άλλαξε τα φορτία, τις θέσεις τους ή το βέλος d<sub>Γ</sub> κάτω από τη χορδή. Το σχήμα ακολουθεί το διάγραμμα ροπών M<sub>0</sub> της αμφιέρειστης δοκού: d(x) = M<sub>0</sub>(x)/H.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>P<sub>1</sub> (kN)</b><input id="p1" type="number" value="20"><b>x<sub>1</sub> (m)</b><input id="x1" type="number" value="3">
+<b>P<sub>2</sub> (kN)</b><input id="p2" type="number" value="30"><b>x<sub>2</sub> (m)</b><input id="x2" type="number" value="8">
+<b>L (m)</b><input id="pL" type="number" value="12"><b>ύψος B (m)</b><input id="pB" type="number" value="0"></div>
+<label>βέλος d<sub>1</sub> κάτω από τη χορδή στο σημείο του P<sub>1</sub>: <b id="dv"></b></label><input type="range" id="pd" min="0.3" max="6" step="0.05" value="2">
+<canvas id="cp" width="720" height="380"></canvas>
+<div class="res" id="pr"></div>
+<h2 id="par">Παραβολικό καλώδιο κρεμαστής γέφυρας</h2>
+<p>Ομοιόμορφο φορτίο w ανά m οριζόντιας προβολής (Παράδειγμα 13.3). Άλλαξε το βέλος: μικρό βέλος σημαίνει πολύ μεγάλη H και ακριβότερο καλώδιο, μεγάλο βέλος ψηλότερους πύργους.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>L (m)</b><input id="qL" type="number" value="200"><b>w (kN/m)</b><input id="qw" type="number" value="60"></div>
+<label>βέλος h: <b id="hv"></b></label><input type="range" id="qh" min="4" max="60" step="0.5" value="20">
+<canvas id="cq" width="720" height="300"></canvas>
+<div class="res" id="qr"></div>
+<h2 id="cat">Αλυσοειδής ή παραβολή;</h2>
+<p>Καλώδιο με ίδιο βάρος w<sub>0</sub> ανά m μήκους, στηρίξεις στο ίδιο ύψος. Η αλυσοειδής (μπλε) λύνεται με διχοτόμηση· η παραβολή (κόκκινη διακεκομμένη) με το ίδιο βέλος και το ίδιο συνολικό βάρος δίνει H με το σφάλμα που φαίνεται. Ως h/L ≈ 0,2 το σφάλμα μένει κάτω από 5%.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>L (m)</b><input id="cL" type="number" value="300"><b>w<sub>0</sub> (N/m)</b><input id="cw" type="number" value="15"></div>
+<label>βέλος h: <b id="chv"></b></label><input type="range" id="ch" min="1" max="200" step="0.5" value="10">
+<canvas id="cc" width="720" height="320"></canvas>
+<div class="res" id="cr"></div>
+<h2 id="exam">Θέματα εξετάσεων: η λύση βήμα βήμα</h2>
+<details open><summary>Θέμα 13.Θ1 · καλώδιο με τρία φορτία</summary>
+<p>1. Χορδή AB: A(0, 0), B(16, −2)· φορτία 12, 16, 12 kN στα x = 4, 8, 12 m.<br>2. Δοκός αναφοράς: A<sub>y</sub><sup>0</sup> = 20 kN, M<sub>0</sub>(8) = 20·8 − 12·4 = 112 kN·m.<br>3. Το σημείο (8, −4,5) απέχει d = 4,5 − 1 = 3,5 m κάτω από τη χορδή: H = 112/3,5 = 32 kN.<br>4. Σχήμα: y = −3, −4,5, −4 m στα x = 4, 8, 12.<br>5. Δυνάμεις τμημάτων: 40, 34,18, 32,25, 35,78 kN· μέγιστη 40 kN στο A. Μήκος καλωδίου 17,775 m.<br>6. Έλεγχος: ισορροπία κόμβων και ΣF<sub>y</sub> = 40 kN.</p>
+<button onclick="setPoly(12,4,16,8,0,0)">Δοκίμασε παρόμοια διάταξη στο ζωντανό καλώδιο</button></details>
+<details open><summary>Θέμα 13.Θ2 · πεζογέφυρα με στηρίξεις σε διαφορετικό ύψος</summary>
+<p>1. L = 50 m, h<sub>A</sub> = 6 m, h<sub>B</sub> = 13,5 m, w = 3 kN/m.<br>2. Θέση χαμηλότερου σημείου: a/b = √(6/13,5) = 2/3, άρα a = 20 m, b = 30 m.<br>3. H = w a²/(2h<sub>A</sub>) = 3·400/12 = 100 kN.<br>4. T<sub>A</sub> = √(100² + 60²) = 116,6 kN, T<sub>B</sub> = √(100² + 90²) = 134,5 kN.<br>5. Πύργος B: οριζόντια διαφορά από την αγκύρωση H<sub>s</sub> = 4,87 kN, κατακόρυφη θλίψη V<sub>s</sub> = 185,13 kN.</p></details>
+<h2 id="code">Ο κώδικας του κεφαλαίου</h2>
+<p>Πολυγωνικό καλώδιο, αλυσοειδής με δοσμένο μήκος και άνισες στηρίξεις (Παραδείγματα 13.1, 13.6, 13.7):</p>
+<textarea id="c1" rows="36"># Κεφ. 13: καλώδια — πολυγωνικό με το θεώρημα του καλωδίου και αλυσοειδής με διχοτόμηση
+from math import cosh, sinh, asinh, sqrt
+
+def bisect(f, a, b, tol=1e-10):
+    fa = f(a)
+    while b - a &gt; tol:
+        m = (a + b) / 2
+        if fa * f(m) &lt;= 0: b = m
+        else: a, fa = m, f(m)
+    return (a + b) / 2
+
+# 1. Πολυγωνικό καλώδιο (Παράδειγμα 13.1): d(x) = M0(x) / H
+L, loads = 12.0, [(3, 20.0), (8, 30.0)]          # (x, P) σε m, kN
+RA = sum(P * (L - x) for x, P in loads) / L
+M0 = lambda x: RA * x - sum(P * (x - xi) for xi, P in loads if xi &lt; x)
+H = M0(3) / 2.0                                  # το Γ είναι 2 m κάτω από τις στηρίξεις
+ys = [0] + [-M0(x) / H for x, _ in loads] + [0]
+xs = [0] + [x for x, _ in loads] + [L]
+T = [H * sqrt(1 + ((ys[i+1] - ys[i]) / (xs[i+1] - xs[i]))**2) for i in range(3)]
+print(f&quot;H = {H:.2f} kN, y = {[round(y, 3) for y in ys]}, T = {[round(t, 2) for t in T]}&quot;)
+
+# 2. Αλυσοειδής με δοσμένο μήκος (Παράδειγμα 13.6): 2c sinh(L/2c) = s
+Lc, s, w0 = 16.0, 20.0, 50.0
+c = bisect(lambda c: 2 * c * sinh(Lc / (2 * c)) - s, Lc / 600, 1e4)
+h = c * (cosh(Lc / (2 * c)) - 1)
+print(f&quot;c = {c:.3f} m, H = {w0 * c:.1f} N, h = {h:.3f} m, Tmax = {w0 * (c + h):.1f} N&quot;)
+
+# 3. Άνισες στηρίξεις και δοσμένο μήκος (Παράδειγμα 13.7)
+L3, dy, s3, w3 = 80.0, 15.0, 90.0, 25.0
+def shape(c):                                    # x0: θέση του χαμηλότερου σημείου
+    x0 = L3 / 2 - c * asinh(dy / (2 * c * sinh(L3 / (2 * c))))
+    return x0, c * (sinh((L3 - x0) / c) + sinh(x0 / c))   # μήκος
+c3 = bisect(lambda c: shape(c)[1] - s3, L3 / 600, 1e4)
+x0 = shape(c3)[0]; yA = c3 * (cosh(x0 / c3) - 1)        # βέλος κάτω από την A
+print(f&quot;H = {w3 * c3:.1f} N, x0 = {x0:.2f} m, hA = {yA:.2f} m, &quot;
+      f&quot;TA = {w3 * (c3 + yA):.1f} N, TB = {w3 * (c3 + yA + dy):.1f} N&quot;)
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+</main>
+<script>
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
+const f1=v=>v.toFixed(1).replace(".",",");
+const $=id=>document.getElementById(id);
+function arrow(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w||2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));c.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));c.fill();}
+function lab(c,t,x,y,col,f){c.fillStyle=col||"#173448";c.font=f||"13px system-ui";c.fillText(t,x,y);}
+function pin(c,x,y){c.fillStyle="#173448";c.beginPath();c.arc(x,y,5,0,7);c.fill();c.fillRect(x-12,y-12,24,4);}
+function setPoly(a,b,c,d,e,f){$("p1").value=a;$("x1").value=b;$("p2").value=c;$("x2").value=d;drawPoly();}
+function drawPoly(){
+ const L=+$("pL").value,yB=+$("pB").value,P=[[+$("x1").value,+$("p1").value],[+$("x2").value,+$("p2").value]].filter(p=>p[0]>0&&p[0]<L).sort((a,b)=>a[0]-b[0]);
+ const d1=+$("pd").value;$("dv").textContent=f2(d1)+" m";
+ const RA=P.reduce((s,p)=>s+p[1]*(L-p[0]),0)/L, M0=x=>RA*x-P.reduce((s,p)=>s+(p[0]<x?p[1]*(x-p[0]):0),0);
+ if(!P.length){$("pr").textContent="Βάλε τουλάχιστον ένα φορτίο ανάμεσα στις στηρίξεις.";return;}
+ const H=M0(P[0][0])/d1, ch=x=>yB*x/L;
+ const pts=[[0,0],...P.map(p=>[p[0],ch(p[0])-M0(p[0])/H]),[L,yB]];
+ const T=[];for(let i=0;i<pts.length-1;i++){const dx=pts[i+1][0]-pts[i][0],dy=pts[i+1][1]-pts[i][1];T.push(H*Math.hypot(dx,dy)/dx);}
+ const c=$("cp").getContext("2d");c.clearRect(0,0,720,380);
+ const ys=pts.map(p=>p[1]),ymin=Math.min(...ys),ymax=Math.max(0,yB),s=Math.min(620/L,250/(ymax-ymin+1e-9)),X=x=>50+x*s,Y=y=>70+(ymax-y)*s;
+ c.setLineDash([6,5]);c.strokeStyle="#9fb6c3";c.lineWidth=1.5;c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(L),Y(yB));c.stroke();c.setLineDash([]);
+ c.strokeStyle="#173448";c.lineWidth=3;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();
+ pin(c,X(0),Y(0));pin(c,X(L),Y(yB));lab(c,"A",X(0)-22,Y(0)+4);lab(c,"B",X(L)+10,Y(yB)+4);
+ P.forEach((p,i)=>{const q=pts[i+1];arrow(c,X(q[0]),Y(q[1]),X(q[0]),Y(q[1])+42,"#C62828",2);lab(c,f1(p[1])+" kN",X(q[0])+6,Y(q[1])+40,"#C62828");lab(c,"y = "+f2(q[1])+" m",X(q[0])-78,Y(q[1])+22,"#173448","12px system-ui");});
+ T.forEach((t,i)=>{const a=pts[i],b=pts[i+1];lab(c,f1(t),(X(a[0])+X(b[0]))/2-14,(Y(a[1])+Y(b[1]))/2-10,"#1565C0","bold 13px system-ui");});
+ const Ay=H*(pts[0][1]-pts[1][1])/(pts[1][0]),By=P.reduce((s,p)=>s+p[1],0)-Ay;
+ $("pr").innerHTML=`H = M<sub>0</sub>/d = ${f2(M0(P[0][0]))}/${f2(d1)} = <b>${f2(H)} kN</b> · A<sub>y</sub> = ${f2(Ay)} kN, B<sub>y</sub> = ${f2(By)} kN<br>Δυνάμεις τμημάτων (μπλε): ${T.map(f2).join(", ")} kN · T<sub>max</sub> = ${f2(Math.max(...T))} kN`;}
+function drawPar(){
+ const L=+$("qL").value,w=+$("qw").value,h=+$("qh").value;$("hv").textContent=f1(h)+" m (h/L = "+(h/L).toFixed(3).replace(".",",")+")";
+ const H=w*L*L/(8*h),V=w*L/2,T=Math.hypot(H,V),n=h/L,s=L*(1+8/3*n*n-32/5*n**4);
+ const c=$("cq").getContext("2d");c.clearRect(0,0,720,300);const sc=600/L,X=x=>60+x*sc,Y=y=>60+y*sc*1.0;
+ const tw=Math.max(h,10)+8;c.fillStyle="#46606e";c.fillRect(X(0)-4,Y(0)-8,8,tw*sc+8);c.fillRect(X(L)-4,Y(0)-8,8,tw*sc+8);
+ c.fillStyle="#9fb6c3";c.fillRect(X(0)-20,Y(tw)-2,(L+40)*sc,6);
+ c.strokeStyle="#D9831F";c.lineWidth=3;c.beginPath();for(let i=0;i<=100;i++){const x=i*L/100,y=h*(2*x/L-1)**2;i?c.lineTo(X(x),Y(h-y)):c.moveTo(X(x),Y(h-y));}c.stroke();
+ c.strokeStyle="#bcc8cf";c.lineWidth=1;for(let i=1;i<20;i++){const x=i*L/20,y=h-h*(2*x/L-1)**2;c.beginPath();c.moveTo(X(x),Y(y));c.lineTo(X(x),Y(tw)-2);c.stroke();}
+ arrow(c,X(L),Y(0),X(L)+Math.min(90,40+H/V*12),Y(0),"#1565C0",2.5);lab(c,"H",X(L)+30,Y(0)-8,"#1565C0","bold 14px system-ui");
+ $("qr").innerHTML=`H = wL²/(8h) = <b>${f1(H)} kN</b> · V = wL/2 = ${f1(V)} kN · T<sub>max</sub> = ${f1(T)} kN · κλίση στην κορυφή ${f1(Math.atan(V/H)*180/Math.PI)}°<br>Μήκος καλωδίου ≈ ${f2(s)} m (σειρά) · ελάχιστη T = H στο μέσο`;}
+function bis(f,a,b){let fa=f(a);for(let i=0;i<200;i++){const m=(a+b)/2,fm=f(m);if(fa*fm<=0)b=m;else{a=m;fa=fm;}}return (a+b)/2;}
+function drawCat(){
+ const L=+$("cL").value,w=+$("cw").value,h=Math.min(+$("ch").value,L*.8);$("chv").textContent=f1(h)+" m (h/L = "+(h/L).toFixed(3).replace(".",",")+")";
+ const cc=bis(c=>c*(Math.cosh(L/(2*c))-1)-h,L/600,1e6*L),H=w*cc,s=2*cc*Math.sinh(L/(2*cc)),T=H+w*h;
+ const Hp=w*s*L/(8*h),err=(Hp-H)/H*100;
+ const c=$("cc").getContext("2d");c.clearRect(0,0,720,320);const sc=Math.min(620/L,240/h),X=x=>50+(x+L/2)*sc,Y=y=>40+(h-y)*sc;
+ c.strokeStyle="#1565C0";c.lineWidth=3;c.beginPath();for(let i=0;i<=200;i++){const x=-L/2+i*L/200,y=cc*(Math.cosh(x/cc)-1);i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));}c.stroke();
+ c.setLineDash([7,5]);c.strokeStyle="#C62828";c.lineWidth=2;c.beginPath();for(let i=0;i<=200;i++){const x=-L/2+i*L/200,y=h*(2*x/L)**2;i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));}c.stroke();c.setLineDash([]);
+ pin(c,X(-L/2),Y(h));pin(c,X(L/2),Y(h));
+ $("cr").innerHTML=`Αλυσοειδής: c = ${f2(cc)} m · <b>H = ${f1(H)} N</b> · T<sub>max</sub> = ${f1(T)} N · μήκος s = ${f2(s)} m<br>Παραβολή με το ίδιο βάρος w<sub>0</sub>s: H = ${f1(Hp)} N · σφάλμα ${f1(err)}%`;}
+["p1","x1","p2","x2","pL","pB","pd"].forEach(i=>$(i).addEventListener("input",drawPoly));
+["qL","qw","qh"].forEach(i=>$(i).addEventListener("input",drawPar));
+["cL","cw","ch"].forEach(i=>$(i).addEventListener("input",drawCat));
+drawPoly();drawPar();drawCat();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py){ py=await loadPyodide(); }
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
