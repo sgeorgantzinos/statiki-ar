@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 10: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary{font-weight:600;cursor:pointer;color:#2E7D32}
+.models a.ar{margin-right:4px}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 10: Δικτυώματα</h1></header>
+<main>
+<p>Δικτύωμα Pratt με φορτίο που σέρνεις, η μέθοδος των τομών σε όποιο φάτνωμα διαλέξεις, ο λύτης του κεφαλαίου στον browser και η στέγη του Παραδείγματος 10.5 σε AR.</p>
+<p><a class="ar" href="ar.html?m=truss10_model">Το ζευκτό σε AR</a> <a class="ar" href="ar.html?m=truss10_fbd">με τις δυνάμεις των ράβδων</a></p>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+<h2 id="truss">Pratt με κινητό φορτίο</h2>
+<p>Το δικτύωμα του Παραδείγματος 10.4 (6 φατνώματα 4 m, ύψος 3 m). Σύρε το όχημα κατά μήκος του κάτω πέλματος. Μπλε: εφελκυσμός, κόκκινο: θλίψη, πάχος ανάλογο της δύναμης.</p>
+<label>θέση οχήματος: <b id="pv"></b></label><input type="range" id="pos" min="1" max="5" step="1" value="3">
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>όχημα (kN)</b><input id="P" type="number" value="40"><b>+ 15 kN σε κάθε κόμβο</b><input id="dead" type="checkbox" style="width:auto"></div>
+<canvas id="ct" width="720" height="330"></canvas>
+<div class="res" id="tr"></div>
+<h2 id="ritter">Μέθοδος των τομών (Ritter)</h2>
+<p>Διάλεξε φάτνωμα: η τομή κόβει άνω χορδή, διαγώνιο και κάτω χορδή. Φορτία 15 kN σε κάθε κάτω κόμβο, όπως στο Παράδειγμα 10.4. Οι κουκκίδες είναι τα σημεία Ritter.</p>
+<label>φάτνωμα: <b id="kv"></b></label><input type="range" id="pan" min="1" max="6" step="1" value="3">
+<canvas id="cr" width="720" height="330"></canvas>
+<div class="res" id="rr"></div>
+<h2 id="code">Ο λύτης δικτυωμάτων του κεφαλαίου</h2>
+<textarea id="c1" rows="40"># Κεφ. 10: δικτύωμα με τη μέθοδο των κόμβων σε μορφή μητρώου
+import numpy as np
+
+def truss(nodes, members, supports, loads):
+    &quot;&quot;&quot;nodes: {όνομα: (x, y)}, members: [(a, b)], supports: {κόμβος: [(ux, uy), ...]},
+    loads: {κόμβος: (Px, Py)}. Επιστρέφει δυνάμεις ράβδων (+ εφελκυσμός) και αντιδράσεις.&quot;&quot;&quot;
+    names = list(nodes); i = {n: k for k, n in enumerate(names)}
+    cols = []
+    for a, b in members:                       # στήλη ράβδου: μοναδιαίο διάνυσμα από τον κόμβο προς τον άλλο
+        e = np.subtract(nodes[b], nodes[a]); e = e / np.linalg.norm(e)
+        c = np.zeros(2 * len(names)); c[2*i[a]:2*i[a]+2] = e; c[2*i[b]:2*i[b]+2] = -e
+        cols.append(c)
+    R = [(n, u) for n, dirs in supports.items() for u in dirs]
+    for n, u in R:                             # στήλη αντίδρασης
+        c = np.zeros(2 * len(names)); c[2*i[n]:2*i[n]+2] = u; cols.append(c)
+    A = np.array(cols).T                       # 2j x (m + r)
+    if A.shape[0] != A.shape[1] or np.linalg.matrix_rank(A) &lt; A.shape[1]:
+        raise ValueError(f&quot;m + r = {A.shape[1]}, 2j = {A.shape[0]}: όχι στατικά ορισμένο ή κινητό&quot;)
+    P = np.zeros(2 * len(names))
+    for n, f in loads.items(): P[2*i[n]:2*i[n]+2] = f
+    x = np.linalg.solve(A, -P)                 # ΣF = 0 σε κάθε κόμβο
+    return dict(zip(members, x[:len(members)])), list(zip(R, x[len(members):]))
+
+# Παράδειγμα 10.2: Pratt 4 x 4 m, ύψος 3 m, 20 kN στα L1, L2, L3
+N = {&quot;L0&quot;: (0, 0), &quot;L1&quot;: (4, 0), &quot;L2&quot;: (8, 0), &quot;L3&quot;: (12, 0), &quot;L4&quot;: (16, 0),
+     &quot;U1&quot;: (4, 3), &quot;U2&quot;: (8, 3), &quot;U3&quot;: (12, 3)}
+M = [(&quot;L0&quot;,&quot;L1&quot;), (&quot;L1&quot;,&quot;L2&quot;), (&quot;L2&quot;,&quot;L3&quot;), (&quot;L3&quot;,&quot;L4&quot;), (&quot;U1&quot;,&quot;U2&quot;), (&quot;U2&quot;,&quot;U3&quot;),
+     (&quot;L0&quot;,&quot;U1&quot;), (&quot;U3&quot;,&quot;L4&quot;), (&quot;U1&quot;,&quot;L1&quot;), (&quot;U2&quot;,&quot;L2&quot;), (&quot;U3&quot;,&quot;L3&quot;), (&quot;U1&quot;,&quot;L2&quot;), (&quot;U3&quot;,&quot;L2&quot;)]
+S = {&quot;L0&quot;: [(1, 0), (0, 1)], &quot;L4&quot;: [(0, 1)]}
+F, R = truss(N, M, S, {&quot;L1&quot;: (0, -20), &quot;L2&quot;: (0, -20), &quot;L3&quot;: (0, -20)})
+for (a, b), v in F.items():
+    print(f&quot;{a}{b:&lt;3} {abs(v):7.2f} kN {&#x27;Ε&#x27; if v &gt; 1e-9 else (&#x27;Θ&#x27; if v &lt; -1e-9 else &#x27;0&#x27;)}&quot;)
+print(&quot;Αντιδράσεις:&quot;, &quot;, &quot;.join(f&quot;{n}{u}: {v:.2f}&quot; for (n, u), v in R))
+
+# Κινητό φορτίο 40 kN στα L1, L2, L3: ποια θέση δίνει τη μέγιστη δύναμη στη διαγώνιο U1L2;
+for n in (&quot;L1&quot;, &quot;L2&quot;, &quot;L3&quot;):
+    F, _ = truss(N, M, S, {n: (0, -40)})
+    print(f&quot;φορτίο στο {n}: U1L2 = {F[(&#x27;U1&#x27;, &#x27;L2&#x27;)]:6.2f} kN&quot;)
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+</main>
+<script>
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
+function lab(cx,t,x,y,c,f){cx.fillStyle=c;cx.font=f||"14px system-ui";cx.fillText(t,x,y);}
+// ---------- λύτης: A x = -P (Gauss) ----------
+function solve(A,b){const n=b.length;A=A.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+  if(Math.abs(A[p][c])<1e-10)return null;[A[c],A[p]]=[A[p],A[c]];
+  for(let r=0;r<n;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k];}}
+ return A.map((r,i)=>r[n]/r[i]);}
+function truss(N,M,S,L){const nm=Object.keys(N),ix=Object.fromEntries(nm.map((n,i)=>[n,i])),m2=2*nm.length;
+ const cols=M.map(([a,b])=>{const dx=N[b][0]-N[a][0],dy=N[b][1]-N[a][1],l=Math.hypot(dx,dy),c=Array(m2).fill(0);
+  c[2*ix[a]]=dx/l;c[2*ix[a]+1]=dy/l;c[2*ix[b]]=-dx/l;c[2*ix[b]+1]=-dy/l;return c;});
+ for(const [n,u] of S){const c=Array(m2).fill(0);c[2*ix[n]]=u[0];c[2*ix[n]+1]=u[1];cols.push(c);}
+ const A=Array.from({length:m2},(_,i)=>cols.map(c=>c[i])),P=Array(m2).fill(0);
+ for(const n in L){P[2*ix[n]]-=L[n][0];P[2*ix[n]+1]-=L[n][1];}
+ const x=solve(A,P);return x?{F:x.slice(0,M.length),R:x.slice(M.length)}:null;}
+// Pratt 6 x 4 m, h = 3 m
+const n=6,p=4,h=3,N={};for(let i=0;i<=n;i++)N["L"+i]=[i*p,0];for(let i=1;i<n;i++)N["U"+i]=[i*p,h];
+const M=[];for(let i=0;i<n;i++)M.push(["L"+i,"L"+(i+1)]);for(let i=1;i<n-1;i++)M.push(["U"+i,"U"+(i+1)]);
+for(let i=1;i<n;i++)M.push(["U"+i,"L"+i]);M.push(["L0","U1"],["U"+(n-1),"L"+n]);
+for(let i=1;i<n-1;i++)M.push(i<n/2?["U"+i,"L"+(i+1)]:["U"+(i+1),"L"+i]);
+const S=[["L0",[1,0]],["L0",[0,1]],["L"+n,[0,1]]];
+const sc=105/1,ox=40,oy=250,Q=(x,y)=>[ox+x*26.5,oy-y*55];
+function draw(cx,F,opt){cx.clearRect(0,0,720,330);const mx=Math.max(...F.map(Math.abs),1);
+ M.forEach(([a,b],k)=>{const f=F[k],A=Q(...N[a]),B=Q(...N[b]);cx.strokeStyle=Math.abs(f)<1e-6?"#9aa7b0":(f>0?"#1565C0":"#C62828");
+  cx.lineWidth=Math.abs(f)<1e-6?1.5:2+6*Math.abs(f)/mx;cx.setLineDash(Math.abs(f)<1e-6?[6,4]:[]);cx.beginPath();cx.moveTo(...A);cx.lineTo(...B);cx.stroke();cx.setLineDash([]);
+  if(opt.labels&&Math.abs(f)>1e-6){const t=f2(Math.abs(f));cx.font="11px system-ui";const w=cx.measureText(t).width;const X=(A[0]+B[0])/2,Y=(A[1]+B[1])/2;
+   cx.fillStyle="rgba(255,255,255,.85)";cx.fillRect(X-w/2-2,Y-8,w+4,14);lab(cx,t,X-w/2,Y+3,f>0?"#1565C0":"#C62828","11px system-ui");}});
+ for(const k in N){const P=Q(...N[k]);cx.fillStyle="#fff";cx.strokeStyle="#173448";cx.lineWidth=1.5;cx.beginPath();cx.arc(P[0],P[1],4.5,0,7);cx.fill();cx.stroke();
+  const ed=(k=="L0"||k=="L"+n);lab(cx,k,ed?P[0]+(k=="L0"?-30:14):P[0]-8,k[0]=="U"?P[1]-10:(ed?P[1]+4:P[1]+20),"#173448","600 12px system-ui");}
+ [[0,"pin"],[n*p,"roll"]].forEach(([x,t])=>{const P=Q(x,0);cx.strokeStyle="#173448";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(P[0],P[1]+5);cx.lineTo(P[0]-9,P[1]+20);cx.lineTo(P[0]+9,P[1]+20);cx.closePath();cx.stroke();});}
+function arrow(cx,x,y,len,col,t){cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=2.5;cx.beginPath();cx.moveTo(x,y-len);cx.lineTo(x,y-8);cx.stroke();
+ cx.beginPath();cx.moveTo(x,y-2);cx.lineTo(x-6,y-12);cx.lineTo(x+6,y-12);cx.fill();if(t)lab(cx,t,x+8,y-4,col,"600 12px system-ui");}
+const ct=document.getElementById("ct"),xt=ct.getContext("2d");
+function upd(){const k=+pos.value,P0=+P.value||0,L={};pv.textContent="L"+k;
+ if(dead.checked)for(let i=1;i<n;i++)L["L"+i]=[0,-15];L["L"+k]=[0,(L["L"+k]?L["L"+k][1]:0)-P0];
+ const r=truss(N,M,S,L);draw(xt,r.F,{labels:true});
+ const q=Q(k*p,0);arrow(xt,q[0],q[1]+62,54,"#D9831F",P0+" kN");
+ if(dead.checked)for(let i=1;i<n;i++)if(i!==k){const q=Q(i*p,0);arrow(xt,q[0],q[1]+56,48,"#9aa7b0");}
+ const ib=M.findIndex(m=>m[0]=="U1"&&m[1]=="L2"),iu=M.findIndex(m=>m[0]=="U2"&&m[1]=="U3");
+ tr.innerHTML=`Αντιδράσεις: L0 = ${f2(r.R[1])} kN, L6 = ${f2(r.R[2])} kN<br>Διαγώνιος U1L2: ${f2(r.F[ib])} kN ${r.F[ib]>1e-6?"(Ε)":r.F[ib]<-1e-6?"(Θ)":""} · άνω χορδή U2U3: ${f2(r.F[iu])} kN`;}
+["pos","P","dead"].forEach(i=>document.getElementById(i).oninput=upd);upd();
+// ---------- Ritter ----------
+const cr=document.getElementById("cr"),xr=cr.getContext("2d");
+function rit(){const k=+pan.value;kv.textContent=k+"ο (L"+(k-1)+"–L"+k+")";const L={};for(let i=1;i<n;i++)L["L"+i]=[0,-15];
+ const r=truss(N,M,S,L);draw(xr,r.F,{labels:false});
+ const cut=M.map((m,j)=>[m,j]).filter(([[a,b]])=>{const xa=N[a][0],xb=N[b][0];return Math.min(xa,xb)<(k-.5)*p&&Math.max(xa,xb)>(k-.5)*p;});
+ const X=Q((k-.5)*p,0)[0];xr.strokeStyle="#D9831F";xr.lineWidth=2;xr.setLineDash([8,5]);xr.beginPath();xr.moveTo(X+10,40);xr.lineTo(X-10,290);xr.stroke();xr.setLineDash([]);
+ lab(xr,"τομή",X+4,34,"#D9831F","600 13px system-ui");
+ const R=37.5,Mx=x=>{let s=R*x;for(let i=1;i<n;i++)if(i*p<x)s-=15*(x-i*p);return s;};
+ const line=j=>{const [a,b]=M[j];return [N[a],N[b]];};
+ const isect=(j1,j2)=>{const [p1,p2]=line(j1),[p3,p4]=line(j2),d1=[p2[0]-p1[0],p2[1]-p1[1]],d2=[p4[0]-p3[0],p4[1]-p3[1]],den=d1[0]*d2[1]-d1[1]*d2[0];
+  if(Math.abs(den)<1e-9)return null;const t=((p3[0]-p1[0])*d2[1]-(p3[1]-p1[1])*d2[0])/den;return [p1[0]+t*d1[0],p1[1]+t*d1[1]];};
+ const dist=(j,P)=>{const [p1,p2]=line(j),dx=p2[0]-p1[0],dy=p2[1]-p1[1];return Math.abs(dx*(P[1]-p1[1])-dy*(P[0]-p1[0]))/Math.hypot(dx,dy);};
+ const nameOf=P=>{for(const k in N)if(Math.hypot(N[k][0]-P[0],N[k][1]-P[1])<1e-6)return k;return "("+f2(P[0])+"; "+f2(P[1])+")";};
+ const V=R-15*(k-1);let lines=[];
+ cut.forEach(([[a,b],j])=>{const f=r.F[j],oth=cut.filter(c=>c[1]!==j).map(c=>c[1]);let P=null,how;
+  if(oth.length==2)P=isect(oth[0],oth[1]);else{const [q1,q2]=line(oth[0]);P=dist(j,q1)>1e-6?q1:q2;}
+  if(P){const d=dist(j,P),Mv=Mx(P[0]);how=`ΣM ως προς ${nameOf(P)} = 0 → |F| = M/d = ${f2(Mv)}/${f2(d)}`;const Z=Q(...P);xr.fillStyle="#2E7D32";xr.beginPath();xr.arc(Z[0],Z[1],7,0,7);xr.fill();lab(xr,"Ritter "+nameOf(P),Z[0]+16,Z[1]+(P[1]>0?-10:22),"#2E7D32","600 12px system-ui");}
+  else{const [p1,p2]=line(j),sn=Math.abs(p2[1]-p1[1])/Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);how=`χορδές παράλληλες: ΣF<sub>y</sub> = 0 → |F| = V/sinθ = ${f2(Math.abs(V))}/${f2(sn)}`;}
+  lines.push(`<b>${a}${b}</b> = ${f2(f)} kN ${f>1e-6?"(Ε)":f<-1e-6?"(Θ)":""} · ${how}`);});
+ rr.innerHTML=lines.join("<br>");}
+pan.oninput=rit;rit();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py){ py=await loadPyodide(); }
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
