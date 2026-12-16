@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 7: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary{font-weight:600;cursor:pointer;color:#2E7D32}
+.models a.ar{margin-right:4px}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 7: Ισορροπία στερεού στον χώρο</h1></header>
+<main>
+<p>Μοντέλα 3Δ και AR όλων των παραδειγμάτων, ζωντανό σχήμα, κώδικας που τρέχει στον browser και τα δύο θέματα εξετάσεων βήμα βήμα. Η πρώτη εκτέλεση κώδικα φορτώνει την Python και κρατά μερικά δευτερόλεπτα.</p>
+<h2 id="model">Μοντέλα 3Δ και AR</h2>
+<div class="models">
+<p>Παράδειγμα 7.1: <a class="ar" href="ar.html?m=ex71_model">φορέας</a> <a class="ar" href="ar.html?m=ex71_fbd">ΔΕΣ</a></p>
+<p>Παράδειγμα 7.2: <a class="ar" href="ar.html?m=ex72_model">φορέας</a> <a class="ar" href="ar.html?m=ex72_fbd">ΔΕΣ</a></p>
+<p>Παράδειγμα 7.3: <a class="ar" href="ar.html?m=ex73_model">φορέας</a> <a class="ar" href="ar.html?m=ex73_fbd">ΔΕΣ</a></p>
+<p>Παράδειγμα 7.4: <a class="ar" href="ar.html?m=ex74_model">φορέας</a> <a class="ar" href="ar.html?m=ex74_fbd">ΔΕΣ</a></p>
+<p>Παράδειγμα 7.5: <a class="ar" href="ar.html?m=ex75_model">φορέας</a> <a class="ar" href="ar.html?m=ex75_fbd">ΔΕΣ</a></p>
+<p>Παράδειγμα 7.6: <a class="ar" href="ar.html?m=ex76_model">φορέας</a> <a class="ar" href="ar.html?m=ex76_fbd">ΔΕΣ</a></p>
+<p>Θέμα 7.Θ1: <a class="ar" href="ar.html?m=exam_model">φορέας</a> <a class="ar" href="ar.html?m=exam_fbd">ΔΕΣ</a></p>
+<p>Θέμα 7.Θ2: <a class="ar" href="ar.html?m=exam2_model">φορέας</a> <a class="ar" href="ar.html?m=exam2_fbd">ΔΕΣ</a></p>
+</div>
+<h2 id="live">Παράδειγμα 7.3: μετακίνησε το σημείο πρόσδεσης E</h2>
+<p>Η καταπακτή 3 × 2 m, βάρους 6 kN, στηρίζεται σε απλό έδρανο A και ωστικό B και κρατιέται από το καλώδιο CE. Το E κινείται πάνω στον τοίχο, στο ύψος z.</p>
+<label>x<sub>E</sub> = <b id="xv"></b> m</label><input type="range" id="xs" min="0" max="3" step="0.05" value="1">
+<label>z<sub>E</sub> = <b id="zv"></b> m</label><input type="range" id="zs" min="0.3" max="2.5" step="0.05" value="1">
+<canvas id="cl" width="720" height="440"></canvas>
+<div class="res" id="lr"></div>
+<h2 id="python">Παράδειγμα 7.3 σε κώδικα: τα έξι βήματα</h2>
+<textarea id="c1" rows="30"># Παράδειγμα 7.3: καταπακτή με δύο έδρανα και καλώδιο, τα 6 βήματα σε κώδικα
+import sympy as sp
+V, h = sp.Matrix, sp.Rational(1, 2)
+# Βήμα 1: άγνωστοι του ΔΕΣ (έδρανο A: 2, ωστικό έδρανο B: 3, καλώδιο: 1)
+Ay, Az, Bx, By, Bz, T = sp.symbols(&quot;A_y A_z B_x B_y B_z T&quot;)
+# Βήμα 2: συντεταγμένες των σημείων (m)
+A, B, C = V([h, 0, 0]), V([5*h, 0, 0]), V([3, 2, 0])
+E, G = V([1, 0, 1]), V([3*h, 1, 0])
+# Βήμα 3: οι δυνάμεις ως καρτεσιανά διανύσματα (kN)
+u_CE = (E - C) / (E - C).norm()            # μοναδιαίο κατά το καλώδιο
+F_A, F_B = V([0, Ay, Az]), V([Bx, By, Bz])
+F_T, W = T * u_CE, V([0, 0, -6])
+# Βήμα 4: ΣF = 0 και ΣM_A = Σ r x F = 0
+SF = F_A + F_B + F_T + W
+SM = (B - A).cross(F_B) + (C - A).cross(F_T) + (G - A).cross(W)
+# Βήμα 5: επίλυση των έξι εξισώσεων
+sol = sp.solve(list(SF) + list(SM), [Ay, Az, Bx, By, Bz, T], dict=True)[0]
+print(&quot;Αποτελέσματα:&quot;, sol)
+# Βήμα 6: έλεγχος με ροπές ως προς άλλο σημείο, το C
+SM_C = (A - C).cross(F_A) + (B - C).cross(F_B) + (G - C).cross(W)
+print(&quot;ΣM_C =&quot;, list(SM_C.subs(sol)))
+# Συντόμευση: ροπή ως προς τον άξονα των εδράνων (μόνο T και W)
+M_x = V([1, 0, 0]).dot((C - A).cross(F_T) + (G - A).cross(W))
+print(&quot;M_x = 0  =&gt;  T =&quot;, sp.solve(M_x, T))
+# Έλεγχος με τη βιβλιοθήκη του βιβλίου (Παράρτημα Γ)
+from statiki3d import Body3D
+b = Body3D().point(&quot;A&quot;, .5, 0, 0).point(&quot;B&quot;, 2.5, 0, 0).point(&quot;C&quot;, 3, 2, 0).point(&quot;G&quot;, 1.5, 1, 0)
+b.bearing(&quot;A&quot;, &quot;x&quot;).thrust(&quot;B&quot;, &quot;x&quot;).cable(&quot;C&quot;, (1, 0, 1), &quot;T&quot;).force(&quot;G&quot;, (0, 0, -6))
+print(&quot;statiki3d:&quot;, {k: round(v, 3) for k, v in b.solve().items() if k[0] != &quot;_&quot;})
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<h2 id="python2">Θέμα 7.Θ2 με τη βιβλιοθήκη statiki3d</h2>
+<textarea id="c2" rows="20"># Θέμα 7.Θ2: ράβδος με σφαιρική άρθρωση και δύο καλώδια
+from statiki3d import Body3D
+def ravdos(P):
+    b = Body3D(&quot;7.Θ2&quot;)
+    b.point(&quot;A&quot;, 0, 0, 0).point(&quot;E&quot;, 0, 3, 0).point(&quot;B&quot;, 0, 6, 0)
+    b.member(&quot;A&quot;, &quot;B&quot;)
+    b.ball(&quot;A&quot;).cable(&quot;B&quot;, (-2, 0, 3), &quot;T_C&quot;).cable(&quot;B&quot;, (3, 0, 2), &quot;T_D&quot;)
+    b.force(&quot;E&quot;, (0, 0, -5), &quot;W&quot;).force(&quot;B&quot;, (0, 0, -P), &quot;P&quot;)
+    return b
+b = ravdos(4)
+r = b.solve(verbose=True)          # 5 άγνωστοι, βαθμός 5: ορισμένο
+print(&quot;έλεγχος ΣF, ΣM_B:&quot;, b.check((0, 6, 0)))
+# (δ) γραμμικότητα: η T_C για P = 0 και P = 1 δίνει την ευθεία T_C(P)
+t0 = ravdos(0).solve()[&quot;T_C&quot;]; t1 = ravdos(1).solve()[&quot;T_C&quot;]
+print(&quot;P_max =&quot;, round((14 - t0) / (t1 - t0), 2), &quot;kN&quot;)</textarea>
+<button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
+<h2 id="steps">Θέματα εξετάσεων βήμα βήμα</h2>
+<p><b>Θέμα 7.Θ1.</b> Μαρκίζα 3 × 2 m, βάρους 8 kN, με φορτίο 6 kN στο E(1; 2; 0), σφαιρική άρθρωση στο A, λεία επαφή με τον τοίχο στο B(3; 0; 0) και καλώδια CH, DK με H(2; 0; 2), K(1; 0; 2) m. Προσπάθησε κάθε βήμα πριν το ανοίξεις.</p>
+<details><summary>Βήμα 1: ΔΕΣ και άγνωστοι</summary>A<sub>x</sub>, A<sub>y</sub>, A<sub>z</sub>, N<sub>B</sub> (κατά +y), T<sub>C</sub>, T<sub>D</sub>: έξι άγνωστοι, ούτε όλοι παράλληλοι ούτε όλοι τέμνουν μία ευθεία. Στατικά ορισμένο.</details>
+<details><summary>Βήμα 2: Συντεταγμένες</summary>A(0;0;0), B(3;0;0), C(3;2;0), D(0;2;0), G(1,5;1;0), E(1;2;0), H(2;0;2), K(1;0;2) m.</details>
+<details><summary>Βήμα 3: Καρτεσιανά διανύσματα</summary>r<sub>CH</sub> = (−1; −2; 2), |r| = 3, T<sub>C</sub> = T<sub>C</sub>(−1/3; −2/3; 2/3). r<sub>DK</sub> = (1; −2; 2), |r| = 3, T<sub>D</sub> = T<sub>D</sub>(1/3; −2/3; 2/3).</details>
+<details><summary>Βήμα 4: Ροπές ως προς άξονες από το A</summary>Άξονας x: T<sub>C</sub> + T<sub>D</sub> = 15. Άξονας y (ευθεία AD): −2T<sub>C</sub> + 12 + 6 = 0, άρα T<sub>C</sub> = 9 kN. Άξονας z: 3N<sub>B</sub> − 12 − 4 = 0.</details>
+<details><summary>Βήμα 5: Αποτελέσματα</summary>T<sub>C</sub> = 9 kN, T<sub>D</sub> = 6 kN, N<sub>B</sub> = 5,33 kN, A = (1; 4,67; 4) kN.</details>
+<details><summary>Βήμα 6: Έλεγχος</summary>Ροπές ως προς άξονα από το C παράλληλο στον x: (−2)(4) + (−1)(−8) = 0. Σωστό.</details>
+<p><b>Θέμα 7.Θ2.</b> Ράβδος AB μήκους 6 m κάθετη στον τοίχο, σφαιρική άρθρωση στο A, καλώδια BC και BD με C(−2; 0; 3), D(3; 0; 2) m, W = 5 kN στο μέσο E, P = 4 kN στο B. Καλώδια με αντοχή 14 kN.</p>
+<details><summary>Βήμα 1: ΔΕΣ και άγνωστοι</summary>A<sub>x</sub>, A<sub>y</sub>, A<sub>z</sub>, T<sub>C</sub>, T<sub>D</sub>: πέντε. Όλες οι δυνάμεις τέμνουν τον άξονα της ράβδου, άρα ΣM<sub>y</sub> = 0 ταυτοτικά: πέντε εξισώσεις, ορισμένο.</details>
+<details><summary>Βήμα 2: Συντεταγμένες</summary>A(0;0;0), E(0;3;0), B(0;6;0), C(−2;0;3), D(3;0;2) m.</details>
+<details><summary>Βήμα 3: Καρτεσιανά διανύσματα</summary>r<sub>BC</sub> = (−2; −6; 3), |r| = 7. r<sub>BD</sub> = (3; −6; 2), |r| = 7.</details>
+<details><summary>Βήμα 4: Ροπές ως προς άξονες από το A</summary>Άξονας z: −6(−2T<sub>C</sub>/7 + 3T<sub>D</sub>/7) = 0, άρα 2T<sub>C</sub> = 3T<sub>D</sub>. Άξονας x: 6(3T<sub>C</sub>/7 + 2T<sub>D</sub>/7) − 15 − 24 = 0.</details>
+<details><summary>Βήμα 5: Αποτελέσματα</summary>T<sub>C</sub> = 10,5 kN, T<sub>D</sub> = 7 kN, A = (0; 15; 2,5) kN. (δ) T<sub>C</sub> = 10,5(15 + 6P)/39 ≤ 14, άρα P<sub>max</sub> = 6,17 kN.</details>
+<details><summary>Βήμα 6: Έλεγχος</summary>Ροπές ως προς άξονα από το B παράλληλο στον x: (−6)(2,5) + (−3)(−5) = 0. Σωστό.</details>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+</main>
+<script>
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
+function arr(cx,x1,y1,x2,y2,c,w){cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
+ const a=Math.atan2(y2-y1,x2-x1),h=10;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));cx.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));cx.fill();}
+function lab(cx,t,x,y,c){cx.fillStyle=c;cx.font="14px system-ui";cx.fillText(t,x,y);}
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function gauss(M,b){const n=b.length;M=M.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];
+  if(Math.abs(M[c][c])<1e-12)return null;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k];}}
+ return M.map((r,i)=>r[n]/r[i]);}
+const cl=document.getElementById("cl"),xl=cl.getContext("2d");
+function live(){
+ const xE=+xs.value,zE=+zs.value;xv.textContent=f2(xE);zv.textContent=f2(zE);
+ const A=[.5,0,0],B=[2.5,0,0],C=[3,2,0],E=[xE,0,zE],G=[1.5,1,0],W=[0,0,-6];
+ const d=[E[0]-C[0],E[1]-C[1],E[2]-C[2]],L=Math.hypot(...d),u=d.map(v=>v/L);
+ const cols=[[A,[0,1,0]],[A,[0,0,1]],[B,[1,0,0]],[B,[0,1,0]],[B,[0,0,1]],[C,u]];
+ const col=([p,f])=>[...f,...cross(p.map((v,i)=>v-A[i]),f)];
+ const Mx=[0,1,2,3,4,5].map(r=>cols.map(c=>col(c)[r]));
+ const rhs=col([G,W]).map(v=>-v);
+ const s=gauss(Mx,rhs);
+ xl.clearRect(0,0,720,440);
+ const k=100,ox=230,oy=300,Q=p=>[ox+k*(p[0]-.5*p[1]),oy-k*(p[2]-.3*p[1])];
+ const poly=(pts,fill,st)=>{xl.beginPath();pts.map(Q).forEach((q,i)=>i?xl.lineTo(...q):xl.moveTo(...q));xl.closePath();xl.fillStyle=fill;xl.fill();xl.strokeStyle=st;xl.lineWidth=1.2;xl.stroke();};
+ poly([[-.3,0,-.6],[3.4,0,-.6],[3.4,0,2.7],[-.3,0,2.7]],"#e3e9ed","#9fb6c3");
+ poly([[0,0,0],[3,0,0],[3,2,0],[0,2,0]],"#cfdbe3","#173448");
+ [A,B].forEach((p,i)=>{const q=Q(p);xl.fillStyle="#657982";xl.fillRect(q[0]-9,q[1]-9,18,18);lab(xl,i?"B":"A",q[0]+12,q[1]-10,"#173448");});
+ const qC=Q(C),qE=Q(E);xl.strokeStyle="#173448";xl.lineWidth=2;xl.beginPath();xl.moveTo(...qC);xl.lineTo(...qE);xl.stroke();
+ xl.fillStyle="#173448";xl.beginPath();xl.arc(qE[0],qE[1],5,0,7);xl.fill();lab(xl,"E",qE[0]-18,qE[1]-8,"#173448");lab(xl,"C",qC[0]+8,qC[1]+4,"#173448");
+ const qG=Q(G);arr(xl,qG[0],qG[1]-70,qG[0],qG[1],"#C62828",3);lab(xl,"6 kN",qG[0]+6,qG[1]-55,"#C62828");
+ if(!s){lr.innerHTML="<span style='color:#C62828'>Το καλώδιο περνά από τον άξονα των εδράνων: η καταπακτή δεν μπορεί να ισορροπήσει (ακατάλληλη στήριξη).</span>";return;}
+ const [Ay,Az,Bx,By,Bz,T]=s,bad=T<0;
+ const tl=Math.min(Math.abs(T)*9,170);arr(xl,qC[0],qC[1],qC[0]+(qE[0]-qC[0])/Math.hypot(qE[0]-qC[0],qE[1]-qC[1])*tl,qC[1]+(qE[1]-qC[1])/Math.hypot(qE[0]-qC[0],qE[1]-qC[1])*tl,bad?"#C62828":"#1565C0",3.5);
+ [[A,Az],[B,Bz]].forEach(([p,v])=>{const q=Q(p),l=Math.max(-90,Math.min(90,v*12));if(Math.abs(l)>2)arr(xl,q[0],q[1]+(l>0?l:0),q[0],q[1]+(l>0?0:-l),"#1565C0",2.5);});
+ lr.innerHTML=`T = ${f2(T)} kN${bad?" <span style='color:#C62828'>(αρνητική: το καλώδιο θα έπρεπε να σπρώχνει)</span>":""}<br>A<sub>y</sub> = ${f2(Ay)}, A<sub>z</sub> = ${f2(Az)}, B<sub>x</sub> = ${f2(Bx)}, B<sub>y</sub> = ${f2(By)}, B<sub>z</sub> = ${f2(Bz)} kN`;
+}
+["xs","zs"].forEach(i=>document.getElementById(i).oninput=live);live();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py){ py=await loadPyodide(); await py.loadPackage(["sympy","numpy"]); py.FS.writeFile("statiki3d.py", await (await fetch("statiki3d.py")).text()); }
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
