@@ -105,7 +105,9 @@ function draw(){
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 let py=null;
-async function run(cid,oid){
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
   const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
   try{
     if(!py) py=await loadPyodide();
