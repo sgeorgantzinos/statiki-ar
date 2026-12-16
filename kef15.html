@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 15: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary{font-weight:600;cursor:pointer;color:#2E7D32}
+.models a.ar{margin-right:4px}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 15: Δυνατά έργα</h1></header>
+<main>
+<p>Μηχανισμοί που κινούνται και δίνουν τη δύναμη ισορροπίας με δυνατά έργα, η καμπύλη δυναμικής ενέργειας με τις θέσεις ισορροπίας, γραμμές επιρροής με κινητό φορτίο και ο κώδικας sympy στον browser.</p>
+<p><a class="ar" href="ar.html?m=scissor15_model">Το ψαλίδι του Παρ. 15.2 σε AR</a> <a class="ar" href="ar.html?m=scissor15_fbd">με τις δυνάμεις</a></p>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+<h2 id="mech">Ψαλίδι: πόση δύναμη χρειάζεται ο κύλινδρος;</h2>
+<p>Παράδειγμα 15.2: F = nW/tanθ. Σύρε τη γωνία: σε χαμηλές θέσεις η δύναμη εκτινάσσεται. Η διακεκομμένη γραμμή δείχνει μια δυνατή μετατόπιση δθ.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (kN)</b><input id="mW" type="number" value="4"><b>όροφοι n</b><input id="mn" type="number" value="3" min="1" max="6"></div>
+<label>γωνία θ: <b id="mtv"></b></label><input type="range" id="mt" min="5" max="75" step="0.5" value="20">
+<canvas id="cm" width="720" height="360"></canvas>
+<div class="res" id="mr"></div>
+<h2 id="stab">Δυναμική ενέργεια και ευστάθεια</h2>
+<p>Η ράβδος του Παραδείγματος 15.5 με στρεπτικό ελατήριο: V(θ) = ½Kθ² + W(L/2)cosθ. Άλλαξε το K: όταν K > WL/2 η κατακόρυφη θέση γίνεται ευσταθής (πράσινη κουκκίδα σε ελάχιστο).</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (N)</b><input id="sW" type="number" value="400"><b>L (m)</b><input id="sL" type="number" value="1.5" step="0.1"></div>
+<label>K (N·m/rad): <b id="sKv"></b></label><input type="range" id="sK" min="20" max="600" step="5" value="200">
+<canvas id="cs" width="720" height="320"></canvas>
+<div class="res" id="sr"></div>
+<h2 id="il">Γραμμή επιρροής και κινητό φορτίο</h2>
+<p>Η δοκός του Παραδείγματος 15.6 (άνοιγμα 8 m, πρόβολος 2 m). Σύρε το φορτίο: η ροπή στο D ισούται με P επί την τεταγμένη της γραμμής επιρροής κάτω από το φορτίο.</p>
+<div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>P (kN)</b><input id="iP" type="number" value="50"><b>θέση D (m)</b><input id="iD" type="number" value="3" step="0.5"></div>
+<label>θέση φορτίου x: <b id="ixv"></b></label><input type="range" id="ix" min="0" max="10" step="0.05" value="3">
+<canvas id="ci" width="720" height="330"></canvas>
+<div class="res" id="ir"></div>
+<h2 id="exam">Θέματα εξετάσεων: η λύση βήμα βήμα</h2>
+<details open><summary>Θέμα 15.Θ1 · πρέσα με γονατοειδή μηχανισμό</summary>
+<p>1. x<sub>B</sub> = a sinθ, y<sub>C</sub> = 2a cosθ (y προς τα κάτω).<br>2. δU = (−Pa cosθ + 2Fa sinθ)δθ = 0 → F = P/(2tanθ) = 300/(2·0,1051) = 1427 N.<br>3. Επαλήθευση: 2S sin6° = 300 → S = 1435 N, F = S cos6° = 1427 N.<br>4. Για θ → 0 η F → ∞· στην πράξη την περιορίζει η ελαστική παραμόρφωση.</p></details>
+<details open><summary>Θέμα 15.Θ2 · ανάποδο εκκρεμές με δύο ελατήρια</summary>
+<p>1. V = kL²sin²θ + WL cosθ.<br>2. V′ = sinθ(2kL²cosθ − WL) = 0 → θ = 0 ή cosθ = W/(2kL).<br>3. V″(0) = 2kL² − WL > 0 → k > 250 N/m.<br>4. Για k = 400: θ = 0 ευσταθής (V″ = 432)· θ = ±51,32° ασταθής (V″ = −702).</p></details>
+<h2 id="code">Ο κώδικας του κεφαλαίου (sympy)</h2>
+<p>Συμβολική λύση του Παραδείγματος 15.1 και θέσεις ισορροπίας του Παραδείγματος 15.7. Η πρώτη εκτέλεση φορτώνει τη sympy και αργεί λίγα δευτερόλεπτα.</p>
+<textarea id="c1" rows="30"># Κεφ. 15: δυνατά έργα και ευστάθεια με συμβολικό υπολογισμό (sympy)
+import sympy as sp
+th = sp.symbols(&quot;theta&quot;)
+
+# Παράδειγμα 15.1: δυνατό έργο = (γενικευμένη δύναμη)·δθ
+a, W, P = sp.symbols(&quot;a W P&quot;, positive=True)
+xC, yB = 2*a*sp.cos(th), a*sp.sin(th)
+dU = -P*sp.diff(xC, th) - W*sp.diff(yB, th)      # P προς τα αριστερά, W προς τα κάτω
+Psol = sp.solve(sp.Eq(dU, 0), P)[0]
+print(&quot;P =&quot;, sp.simplify(Psol), &quot;=&quot;, float(Psol.subs({W: 600, th: sp.pi/6})), &quot;N&quot;)
+
+# Παράδειγμα 15.7: V(θ) = ελατήριο + βάρος, ισορροπία και ευστάθεια
+k, s0, Wb, L, h = 400, 0.5, 100, 1.0, 1.0
+s = sp.sqrt(L**2 + h**2 - 2*L*h*sp.sin(th))       # μήκος ελατηρίου AB
+V = sp.Rational(1, 2)*k*(s - s0)**2 + Wb*L/2*sp.sin(th)
+dV, d2V = sp.diff(V, th), sp.diff(V, th, 2)
+f, g = sp.lambdify(th, dV), sp.lambdify(th, d2V)
+import numpy as np
+qs = np.linspace(-1.55, 1.55, 3101); vals = f(qs)
+for i in np.where(np.sign(vals[:-1]) != np.sign(vals[1:]))[0]:
+    q = float(sp.nsolve(dV, th, qs[i]))
+    print(f&quot;ισορροπία θ = {np.degrees(q):.2f}°, V&#x27;&#x27; = {g(q):.1f} -&gt;&quot;,
+          &quot;ευσταθής&quot; if g(q) &gt; 0 else &quot;ασταθής&quot;)
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+</main>
+<script>
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
+const f1=v=>v.toFixed(1).replace(".",",");
+const $=id=>document.getElementById(id);
+function arrow(c,x1,y1,x2,y2,col,w){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w||2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));c.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));c.fill();}
+function lab(c,t,x,y,col,f){c.fillStyle=col||"#173448";c.font=f||"13px system-ui";c.fillText(t,x,y);}
+function pin(c,x,y){c.fillStyle="#173448";c.beginPath();c.arc(x,y,5,0,7);c.fill();c.fillRect(x-12,y-12,24,4);}
+
+function drawMech(){
+ const W=+$("mW").value,n=Math.max(1,Math.min(6,Math.round(+$("mn").value))),t=+$("mt").value*Math.PI/180,dt=3*Math.PI/180;$("mtv").textContent=f1(+$("mt").value)+"°";
+ const F=n*W/Math.tan(t),c=$("cm").getContext("2d");c.clearRect(0,0,720,360);const L=Math.min(150,300/n/Math.max(Math.sin(t+dt),.2)),ox=260,oy=330;
+ const draw=(th,col,w,dash)=>{const dx=L*Math.cos(th),dy=L*Math.sin(th);c.setLineDash(dash?[5,4]:[]);c.strokeStyle=col;c.lineWidth=w;for(let i=0;i<n;i++){c.beginPath();c.moveTo(ox,oy-i*dy);c.lineTo(ox+dx,oy-(i+1)*dy);c.moveTo(ox+dx,oy-i*dy);c.lineTo(ox,oy-(i+1)*dy);c.stroke();}c.setLineDash([]);return [dx,dy];};
+ draw(t+dt,"#9fb6c3",1.5,true);const [dx,dy]=draw(t,"#173448",4,false);
+ c.fillStyle="#657982";c.fillRect(ox-20,oy-n*dy-10,dx+40,10);c.fillStyle="#dfe7ec";c.fillRect(ox-60,oy,dx+160,6);
+ arrow(c,ox+dx/2,oy-n*dy-60,ox+dx/2,oy-n*dy-12,"#C62828",3);lab(c,"W = "+f1(W)+" kN",ox+dx/2+8,oy-n*dy-45,"#C62828","bold 13px system-ui");
+ arrow(c,ox+dx+90,oy-4,ox+dx+4,oy-4,"#C62828",3);lab(c,"F",ox+dx+70,oy-12,"#C62828","bold 14px system-ui");
+ $("mr").innerHTML=`ύψος y = nL sinθ, θέση κύλιου x = L cosθ · δU = (F L sinθ − nW L cosθ)δθ = 0<br><b>F = nW/tanθ = ${f2(F)} kN</b> (${f1(F/W)} φορές το φορτίο)`;}
+function bis(f,a,b){let fa=f(a);for(let i=0;i<100;i++){const m=(a+b)/2,fm=f(m);if(fa*fm<=0)b=m;else{a=m;fa=fm;}}return (a+b)/2;}
+function drawStab(){
+ const W=+$("sW").value,L=+$("sL").value,K=+$("sK").value;$("sKv").textContent=K;const V=t=>.5*K*t*t+W*L/2*Math.cos(t),d=t=>K*t-W*L/2*Math.sin(t),d2=t=>K-W*L/2*Math.cos(t);
+ const a=-2.6,b=2.6,N=400,xs=[...Array(N+1)].map((_,i)=>a+(b-a)*i/N),vs=xs.map(V),lo=Math.min(...vs),hi=Math.max(...vs);
+ const c=$("cs").getContext("2d");c.clearRect(0,0,720,320);const X=t=>60+(t-a)/(b-a)*620,Y=v=>290-(v-lo)/(hi-lo+1e-9)*260;
+ c.strokeStyle="#173448";c.lineWidth=1;c.beginPath();c.moveTo(60,295);c.lineTo(690,295);c.moveTo(X(0),300);c.lineTo(X(0),20);c.stroke();lab(c,"θ",695,300);lab(c,"V",X(0)+6,24);
+ c.strokeStyle="#1565C0";c.lineWidth=2.5;c.beginPath();xs.forEach((t,i)=>i?c.lineTo(X(t),Y(vs[i])):c.moveTo(X(t),Y(vs[i])));c.stroke();
+ const eq=[];for(let i=0;i<N;i++){if(d(xs[i])===0||d(xs[i])*d(xs[i+1])<0)eq.push(Math.abs(d(xs[i]))<1e-12?xs[i]:bis(d,xs[i],xs[i+1]));}
+ const txt=eq.map(t=>{const st=d2(t)>0;c.fillStyle=st?"#2E7D32":"#C62828";c.beginPath();c.arc(X(t),Y(V(t)),6,0,7);c.fill();return `θ = ${f1(t*180/Math.PI)}°: ${st?"ευσταθής":"ασταθής"}`;});
+ $("sr").innerHTML=`WL/2 = ${f1(W*L/2)} N·m · K ${K>W*L/2?"&gt;":"&lt;"} WL/2 → η κατακόρυφη θέση είναι ${K>W*L/2?"ευσταθής":"ασταθής"}<br>${txt.join(" · ")}`;}
+function drawIL(){
+ const P=+$("iP").value,D=Math.max(.5,Math.min(7.5,+$("iD").value)),x=+$("ix").value,L=8,Lt=10;$("ixv").textContent=f2(x)+" m";
+ const il=s=>s<=D?s*(L-D)/L:(s<=L?D*(L-s)/L:-D*(s-L)/L),MD=P*il(x);
+ const c=$("ci").getContext("2d");c.clearRect(0,0,720,330);const X=s=>60+s*60,yb=90,yi=230,sc=45;
+ c.fillStyle="#DCE8EF";c.strokeStyle="#173448";c.fillRect(X(0),yb,600,10);c.strokeRect(X(0),yb,600,10);pin(c,X(0),yb+16);pin(c,X(L),yb+16);
+ lab(c,"A",X(0)-16,yb+6);lab(c,"B",X(L)-4,yb-8);lab(c,"C",X(Lt)+6,yb+6);c.setLineDash([5,4]);c.strokeStyle="#657982";c.beginPath();c.moveTo(X(D),yb-20);c.lineTo(X(D),yi+60);c.stroke();c.setLineDash([]);lab(c,"D",X(D)-4,yb-24);
+ arrow(c,X(x),yb-55,X(x),yb-2,"#C62828",3);lab(c,"P",X(x)+6,yb-40,"#C62828","bold 14px system-ui");
+ c.strokeStyle="#173448";c.lineWidth=1;c.beginPath();c.moveTo(X(0),yi);c.lineTo(X(Lt),yi);c.stroke();
+ c.fillStyle="rgba(106,27,154,.15)";c.strokeStyle="#6A1B9A";c.lineWidth=2;c.beginPath();c.moveTo(X(0),yi);[0,D,L,Lt].forEach(s=>c.lineTo(X(s),yi-il(s)*sc));c.lineTo(X(Lt),yi);c.closePath();c.fill();c.stroke();
+ c.fillStyle="#6A1B9A";c.beginPath();c.arc(X(x),yi-il(x)*sc,5,0,7);c.fill();lab(c,"γ.ε. M_D",X(0)-55,yi+4,"#657982");lab(c,f2(il(D)),X(D)-12,yi-il(D)*sc-8,"#6A1B9A");lab(c,f2(il(Lt)),X(Lt)+6,yi-il(Lt)*sc+4,"#6A1B9A");
+ $("ir").innerHTML=`τεταγμένη κάτω από το φορτίο: ${f2(il(x))} m · <b>M<sub>D</sub> = ${f2(MD)} kN·m</b><br>ακραίες τιμές από το P: +${f2(P*il(D))} (φορτίο στο D) και ${f2(P*il(Lt))} kN·m (φορτίο στο C)`;}
+["mW","mn","mt"].forEach(i=>$(i).addEventListener("input",drawMech));["sW","sL","sK"].forEach(i=>$(i).addEventListener("input",drawStab));["iP","iD","ix"].forEach(i=>$(i).addEventListener("input",drawIL));
+drawMech();drawStab();drawIL();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+let q=Promise.resolve();
+function run(cid,oid){q=q.then(()=>run1(cid,oid));return q;}
+async function run1(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py){ py=await loadPyodide(); }
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
