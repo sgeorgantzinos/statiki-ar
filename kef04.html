@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 4: ψηφιακό συνοδευτικό</title>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 4: Ροπή δύναμης και ζεύγη</h1></header>
+<main>
+<p>Ο κώδικας του κεφαλαίου τρέχει εδώ, στον browser, χωρίς εγκατάσταση. Η πρώτη εκτέλεση φορτώνει την Python και κρατά μερικά δευτερόλεπτα.</p>
+<h2 id="varignon">Παράδειγμα 4.2 και Θέμα 4.Θ1: θεώρημα Varignon</h2>
+<p>Η δύναμη F ασκείται στο A(0,4; 0,3) m. Αλλάξτε τη γωνία θ ή το μέτρο F. Η ροπή ως προς O προκύπτει ως άθροισμα των ροπών των συνιστωσών, M = x·F<sub>y</sub> − y·F<sub>x</sub> (θετική αριστερόστροφα).</p>
+<label>θ = <b id="thv"></b>°</label><input type="range" id="th" min="0" max="360" step="1" value="30">
+<label>F = <b id="Fv"></b> N</label><input type="range" id="F" min="100" max="1000" step="10" value="600">
+<canvas id="cv" width="720" height="360"></canvas>
+<div class="res" id="mr"></div>
+<h2 id="code">Παραδείγματα 4.5 και 4.7: ροπή ως προς σημείο και άξονα</h2>
+<textarea id="c1" rows="24">import numpy as np
+
+def moment(r, F):
+    """Ροπή της F (στο σημείο r) ως προς την αρχή: M = r x F."""
+    return np.cross(r, F)
+
+def moment_axis(P, Q, r, F):
+    """Ροπή της F (στο r) ως προς τον άξονα PQ: u . ((r-P) x F)."""
+    P, Q, r = (np.asarray(v, float) for v in (P, Q, r))
+    u = (Q - P) / np.linalg.norm(Q - P)
+    Ma = u @ np.cross(r - P, F)
+    return Ma, Ma * u                    # βαθμωτό και διάνυσμα
+
+# Παράδειγμα 4.5: σωληνωτός φορέας
+F = 200 * np.array([2, -3, 6]) / 7
+print("M_O =", moment([0.3, 0.4, -0.2], F).round(2), "N.m")
+print("M_A =", moment(np.array([0.3, 0.4, -0.2]) - [0, 0.4, 0], F).round(2))
+print("M_O . F =", round(moment([0.3, 0.4, -0.2], F) @ F, 9))
+
+# Παράδειγμα 4.7: ροπή ως προς τον άξονα OA
+Ma, Mv = moment_axis([0, 0, 0], [3, 4, 0], [3, 0, 2], [-2, 1, 5])
+print("M_OA =", round(Ma, 2), "kN.m  διάνυσμα", Mv.round(2) + 0.0)
+Ma2, _ = moment_axis([3, 4, 0], [0, 0, 0], [3, 0, 2], [-2, 1, 5])
+print("από το A, άξονας AO:", round(Ma2, 2))
+</textarea>
+<button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<h2 id="sweep">Θέμα 4.Θ1: σάρωση της γωνίας</h2>
+<textarea id="c2" rows="14">import numpy as np
+import matplotlib.pyplot as plt
+
+# Θέμα 4.Θ1: ροπή ως προς O της F = 600 N στο A(0,4; 0,3) υπό γωνία θ
+x, y, F = 0.4, 0.3, 600.0
+th = np.radians(np.arange(0, 360.1, 0.1))
+M = x * F * np.sin(th) - y * F * np.cos(th)        # M = x Fy - y Fx
+k = np.argmax(M)
+print(f"M_max = {M[k]:.2f} N.m για θ = {np.degrees(th[k]):.1f}°")
+z = np.where(np.diff(np.sign(M)))[0]
+print("M = 0 για θ ≈", np.degrees(th[z]).round(1))
+plt.plot(np.degrees(th), M); plt.xlabel("θ (°)"); plt.ylabel("M_O (N.m)")
+plt.grid(); plt.savefig("ch4_sweep.png", dpi=150)
+print("το διάγραμμα M(θ) σχεδιάζεται και πάνω, στο #varignon")
+</textarea>
+<button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
+<p><a class="ar" href="ar.html?m=pole4_model">Ο ιστός του Παραδείγματος 4.4 σε AR</a> <a class="ar" href="ar.html?m=pole4_fbd">F και M<sub>O</sub> σε AR</a></p>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+</main>
+<script>
+const cv=document.getElementById("cv"),cx=cv.getContext("2d");
+function arrow(x1,y1,x2,y2,c,w){cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
+ const a=Math.atan2(y2-y1,x2-x1),h=11;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));cx.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));cx.fill();}
+function draw(){
+ const th=+document.getElementById("th").value,F=+document.getElementById("F").value,x=.4,y=.3,t=th*Math.PI/180;
+ const Fx=F*Math.cos(t),Fy=F*Math.sin(t),M=x*Fy-y*Fx,f=v=>v.toFixed(2).replace(".",",");
+ document.getElementById("thv").textContent=th;document.getElementById("Fv").textContent=F;
+ cx.clearRect(0,0,720,360);
+ // αριστερά: γεωμετρία
+ const S=300,O=[70,290],P=p=>[O[0]+S*p[0],O[1]-S*p[1]];
+ cx.strokeStyle="#9fb6c3";cx.lineWidth=1;arrow(O[0]-20,O[1],O[0]+240,O[1],"#657982",1);arrow(O[0],O[1]+20,O[0],O[1]-250,"#657982",1);
+ cx.font="15px system-ui";cx.fillStyle="#173448";cx.fillText("O",O[0]-18,O[1]+18);
+ const A=P([x,y]);cx.setLineDash([4,4]);cx.strokeStyle="#9fb6c3";cx.beginPath();cx.moveTo(O[0],O[1]);cx.lineTo(A[0],A[1]);cx.stroke();cx.setLineDash([]);
+ const k=0.14;arrow(A[0],A[1],A[0]+k*Fx,A[1]-k*Fy,"#C62828",3);
+ arrow(A[0],A[1],A[0]+k*Fx,A[1],"#E57373",1.5);arrow(A[0],A[1],A[0],A[1]-k*Fy,"#E57373",1.5);
+ cx.fillStyle="#173448";cx.beginPath();cx.arc(A[0],A[1],4,0,7);cx.fill();cx.fillText("A",A[0]-16,A[1]+18);
+ cx.fillStyle="#C62828";cx.fillText("F",A[0]+k*Fx+6,A[1]-k*Fy);
+ // δεξιά: M(θ)
+ const gx=400,gw=300,gy=180,gs=150/(F*.5);
+ cx.strokeStyle="#9fb6c3";cx.lineWidth=1;cx.beginPath();cx.moveTo(gx,gy);cx.lineTo(gx+gw,gy);cx.moveTo(gx,30);cx.lineTo(gx,330);cx.stroke();
+ cx.strokeStyle="#6A1B9A";cx.lineWidth=2;cx.beginPath();
+ for(let d=0;d<=360;d+=2){const r=d*Math.PI/180,m=x*F*Math.sin(r)-y*F*Math.cos(r),X=gx+gw*d/360,Y=gy-gs*m;d?cx.lineTo(X,Y):cx.moveTo(X,Y);}cx.stroke();
+ cx.fillStyle="#C62828";cx.beginPath();cx.arc(gx+gw*th/360,gy-gs*M,5,0,7);cx.fill();
+ cx.fillStyle="#173448";cx.fillText("M_O(θ)",gx+6,26);cx.fillText("θ",gx+gw-10,gy+18);cx.fillText("360°",gx+gw-34,gy-6);
+ document.getElementById("mr").textContent=`F_x = ${f(Fx)} N,  F_y = ${f(Fy)} N\nM_O = x·F_y − y·F_x = 0,4·(${f(Fy)}) − 0,3·(${f(Fx)}) = ${f(M)} N·m  (${M>=0?"αριστερόστροφη":"δεξιόστροφη"})\nM_max = F·d = ${f(F*.5)} N·m, για θ = 126,87°`;
+ document.getElementById("mr").style.whiteSpace="pre-wrap";
+}
+["th","F"].forEach(i=>document.getElementById(i).oninput=draw);draw();
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let py=null;
+async function run(cid,oid){
+  const out=document.getElementById(oid); out.textContent="Φόρτωση Python…";
+  try{
+    if(!py) py=await loadPyodide();
+    let buf=""; py.setStdout({batched:s=>buf+=s+"\n"}); py.setStderr({batched:s=>buf+=s+"\n"});
+    const code=document.getElementById(cid).value; await py.loadPackagesFromImports(code); await py.runPythonAsync(code);
+    out.textContent=buf||"(καμία έξοδος)";
+  }catch(e){out.textContent=String(e);}
+}
+</script></body></html>
