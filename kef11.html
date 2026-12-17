@@ -24,13 +24,13 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <p><a class="ar" href="ar.html?m=jack11_model">Ο γρύλος σε AR</a> <a class="ar" href="ar.html?m=jack11_fbd">με τις δυνάμεις</a></p>
 <p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
 <h2 id="arch">Παραβολικό τριαρθρωτό τόξο</h2>
-<p>Το τόξο του Παραδείγματος 11.7. Η διακεκομμένη γραμμή είναι η γραμμή των ωθήσεων (το σχοινοπολύγωνο του φορτίου). Η ροπή σε κάθε σημείο είναι M = H·e, με e την κατακόρυφη απόσταση του τόξου από τη γραμμή ωθήσεων.</p>
+<p>Το τόξο του Παραδείγματος 11.9. Η διακεκομμένη γραμμή είναι η γραμμή των ωθήσεων (το σχοινοπολύγωνο του φορτίου). Η ροπή σε κάθε σημείο είναι M = H·e, με e την κατακόρυφη απόσταση του τόξου από τη γραμμή ωθήσεων.</p>
 <div class="ring"><b>L (m)</b><input id="aL" type="number" value="20"><b>f (m)</b><input id="af" type="number" value="5"><b>q (kN/m)</b><input id="aq" type="number" value="10"></div>
 <label>φορτισμένο μήκος από αριστερά: <b id="av"></b></label><input type="range" id="ak" min="0.05" max="1" step="0.05" value="0.5">
 <canvas id="ca" width="720" height="400"></canvas>
 <div class="res" id="ar"></div>
 <h2 id="gerber">Δοκός Gerber: μετακίνησε την άρθρωση</h2>
-<p>Η δοκός του Παραδείγματος 11.5: άρθρωση A, κυλίσεις B (6 m) και C (12 m), 20 kN στα 3 m και 6 kN/m από τα 8 ως τα 12 m. Σύρε την εσωτερική άρθρωση G.</p>
+<p>Η δοκός του Παραδείγματος 11.7: άρθρωση A, κυλίσεις B (6 m) και C (12 m), 20 kN στα 3 m και 6 kN/m από τα 8 ως τα 12 m. Σύρε την εσωτερική άρθρωση G.</p>
 <label>θέση άρθρωσης G: <b id="gv"></b></label><input type="range" id="gx" min="0.5" max="11.5" step="0.5" value="8">
 <canvas id="cg" width="720" height="300"></canvas>
 <div class="res" id="gr"></div>
@@ -64,12 +64,12 @@ U = pin(&quot;A&quot;, (0, 0), &quot;AC&quot;) + [(&quot;By&quot;, [(&quot;BC&qu
 x = solve([&quot;AC&quot;, &quot;BC&quot;], U, [(&quot;AC&quot;, (1.5, 3), (0, -12))])
 print(&quot;11.1:&quot;, &quot;, &quot;.join(f&quot;{k} = {v:.2f}&quot; for k, v in x.items()))
 
-# Παράδειγμα 11.6: τριαρθρωτό πλαίσιο, q = 5 kN/m στη ζύγωση, άνεμος 6 kN
+# Παράδειγμα 11.8: τριαρθρωτό πλαίσιο, q = 5 kN/m στη ζύγωση, άνεμος 6 kN
 U = pin(&quot;A&quot;, (0, 0), &quot;L&quot;) + pin(&quot;B&quot;, (8, 0), &quot;R&quot;) + pin(&quot;C&quot;, (4, 4), &quot;R&quot;, &quot;L&quot;)
 x = solve([&quot;L&quot;, &quot;R&quot;], U, [(&quot;L&quot;, (2, 4), (0, -20)), (&quot;R&quot;, (6, 4), (0, -20)), (&quot;L&quot;, (0, 4), (6, 0))])
 print(&quot;11.6:&quot;, &quot;, &quot;.join(f&quot;{k} = {v:.2f}&quot; for k, v in x.items()))
 
-# Παράδειγμα 11.7: παραβολικό τόξο, M(x) = M0(x) - H·y(x), φορτίο στο αριστερό μισό
+# Παράδειγμα 11.9: παραβολικό τόξο, M(x) = M0(x) - H·y(x), φορτίο στο αριστερό μισό
 L, f, q = 20.0, 5.0, 10.0
 VA = q * L / 2 * (L - L / 4) / L; H = (VA * L / 2 - q * (L / 2) ** 2 / 2) / f
 print(f&quot;11.7: VA = {VA:.2f}, H = {H:.2f} kN&quot;)

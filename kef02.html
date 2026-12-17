@@ -16,7 +16,7 @@ p{color:#657982}
 <h2 id="code">Παραδείγματα 2.5 και 2.6: δυνάμεις συρματόσχοινων και συνισταμένη</h2>
 <textarea id="c1" rows="24">import numpy as np
 
-# Βήμα 1: σημεία σε m και τάσεις σε kN (Παράδειγμα 2.5)
+# Βήμα 1: σημεία σε m και τάσεις σε kN (Παράδειγμα 2.10)
 A = np.array([0, 0, 8.0])
 B = np.array([4, -3, 0.0])
 C = np.array([-2, 5, 0.0])
@@ -40,10 +40,10 @@ print(&quot;γωνίες =&quot;, ang.round(2))
 print(&quot;έλεγχος:&quot;, round(float(np.sum((R / FR)**2)), 6))
 </textarea>
 <button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
-<h2 id="ex23">Παράδειγμα 2.3: συνισταμένη ομοεπίπεδων δυνάμεων</h2>
+<h2 id="ex23">Παράδειγμα 2.8: συνισταμένη ομοεπίπεδων δυνάμεων</h2>
 <textarea id="c2" rows="16">import numpy as np
 
-# Παράδειγμα 2.3: τρεις δυνάμεις στο επίπεδο, σε kN
+# Παράδειγμα 2.8: τρεις δυνάμεις στο επίπεδο, σε kN
 def polar(F, theta_deg):
     t = np.radians(theta_deg)
     return F * np.array([np.cos(t), np.sin(t)])
@@ -57,11 +57,11 @@ print(&quot;FR =&quot;, R.round(2), &quot;kN&quot;)
 print(f&quot;|FR| = {np.linalg.norm(R):.2f} kN, θ = {np.degrees(np.arctan2(R[1], R[0])):.2f}°&quot;)
 </textarea>
 <button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
-<h2 id="sys">Παράδειγμα 2.9: γραμμικό σύστημα με numpy και sympy</h2>
+<h2 id="sys">Παράδειγμα 2.14: γραμμικό σύστημα με numpy και sympy</h2>
 <textarea id="c3" rows="24">import numpy as np
 import sympy as sp
 
-# Παράδειγμα 2.9: σημεία σε m, βάρος σε kN
+# Παράδειγμα 2.14: σημεία σε m, βάρος σε kN
 A, B, C = np.array([2, 3, 6.]), np.array([-6, 3, 6.]), np.array([3, -2, 6.])
 W = 6.0
 u = lambda r: r / np.linalg.norm(r)

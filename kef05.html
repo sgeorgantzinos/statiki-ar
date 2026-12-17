@@ -94,7 +94,7 @@ M = sum(r[0] * f[1] - r[1] * f[0] for r, f in zip(lines, F))
 print("αναλυτικά: x_R = %.4f m" % (M / F[:, 1].sum()))
 </textarea>
 <button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
-<h2 id="load">Παράδειγμα 5.9 και Άσκηση 5-39: ολοκλήρωση φορτίου</h2>
+<h2 id="load">Παράδειγμα 5.9 και Άσκηση 5-69: ολοκλήρωση φορτίου</h2>
 <textarea id="c3" rows="18">import numpy as np
 from scipy.integrate import quad, simpson
 
@@ -109,10 +109,10 @@ def resultant(w, a, b, n=None):
 
 print("5.9   R = %.2f kN, x = %.2f m" % resultant(lambda x: 9 * (x / 4) ** 2, 0, 4))
 print("5.9   Simpson 8:  R = %.2f, x = %.2f" % resultant(lambda x: 9 * (x / 4) ** 2, 0, 4, 8))
-w = lambda x: 6 * np.exp(-x / 3)            # Άσκηση 5-39
+w = lambda x: 6 * np.exp(-x / 3)            # Άσκηση 5-69
 for n in (2, 6, 20):
-    print("5-39  Simpson %2d: R = %.4f kN" % ((n,) + resultant(w, 0, 6, n)[:1]))
-print("5-39  ακριβές:   R = %.4f kN, x = %.4f m" % resultant(w, 0, 6))
+    print("5-69  Simpson %2d: R = %.4f kN" % ((n,) + resultant(w, 0, 6, n)[:1]))
+print("5-69  ακριβές:   R = %.4f kN, x = %.4f m" % resultant(w, 0, 6))
 </textarea>
 <button onclick="run('c3','o3')">Τρέξε</button><pre id="o3"></pre>
 <p><a class="ar" href="ar.html?m=slab5_model">Η πλάκα του Παραδείγματος 5.4 σε AR</a> <a class="ar" href="ar.html?m=slab5_fbd">Φορτία και συνισταμένη σε AR</a></p>
