@@ -198,7 +198,7 @@ function beamDraw(){const c=beamCfg,P=+bP.value||0,a=+ba.value*c.L;bav.textConte
   xb.fillStyle=col+"2e";xb.strokeStyle=col;xb.lineWidth=1.6;xb.beginPath();xb.moveTo(Xp(0),y0);X.forEach((x,i)=>xb.lineTo(Xp(x),y0+vals[i]*sc));xb.lineTo(Xp(c.L),y0);xb.closePath();xb.fill();xb.stroke();
   lab(xb,name,6,y0-hh+4,col,"600 13px system-ui");
   let im=0,in_=0;vals.forEach((v,i)=>{if(v>vals[im])im=i;if(v<vals[in_])in_=i;});
-  [im,in_].forEach(i=>{if(Math.abs(vals[i])>1e-6)lab(xb,f2(vals[i]),Math.min(660,Xp(X[i])+4),y0+vals[i]*sc+(vals[i]*sc>0?14:-4),col,"12px system-ui");});
+  [im,in_].forEach(i=>{if(Math.abs(vals[i])>1e-6){const lo=vals[i]*sc>0,inQ=name==="Q"&&lo;lab(xb,f2(vals[i]),inQ?Math.min(660,Xp(X[i])+6):Math.min(660,Xp(X[i])+4),y0+vals[i]*sc+(inQ?-8:(lo?14:-4)),col,"12px system-ui");}});
   return[vals[im],X[im],vals[in_],X[in_]];};
  plot(1,235,55,"#1565C0","Q");const m=plot(2,375,75,"#6A1B9A","M",true);
  br.innerHTML=`A<sub>x</sub> = ${f2(r.Ax)} · A<sub>y</sub> = ${f2(r.Ay)} · B<sub>y</sub> = ${f2(r.By)} kN<br>`+(m[0]>5e-3?`M<sup>+</sup><sub>max</sub> = ${f2(m[0])} kN·m στο x = ${f2(m[1])} m`:"")+(m[0]>5e-3&&m[2]<-5e-3?" · ":"")+(m[2]<-5e-3?`M<sup>−</sup><sub>max</sub> = ${f2(m[2])} kN·m στο x = ${f2(m[3])} m`:"");
