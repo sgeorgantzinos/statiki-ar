@@ -21,7 +21,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <header><h1>Στατική · Κεφάλαιο 16: Προς την Αντοχή</h1></header>
 <main>
 <p>Ράβδοι που επιμηκύνονται, ένα υπερστατικό δικτύωμα που λύνεται ζωντανά με τη μέθοδο δυσκαμψίας και ο κώδικας numpy στον browser.</p>
-<p><a class="ar" href="ar.html?m=truss16_model">Το δικτύωμα του Παρ. 16.6 σε AR</a> <a class="ar" href="ar.html?m=truss16_fbd">με τις δυνάμεις</a></p>
+<p><a class="ar" href="ar.html?m=truss16_model">Το δικτύωμα του Παρ. 16.9 σε AR</a> <a class="ar" href="ar.html?m=truss16_fbd">με τις δυνάμεις</a></p>
 <p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
 <h2 id="bar">Κλιμακωτή ράβδος: διάγραμμα N και επιμήκυνση</h2>
 <p>Παράδειγμα 16.2 (χάλυβας, E = 200 GPa). Άλλαξε φορτία και διατομές: δες ποιο τμήμα έχει τη μεγαλύτερη τάση και πόσο μετακινείται το άκρο.</p>
@@ -31,7 +31,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <canvas id="cb" width="720" height="300"></canvas>
 <div class="res" id="br"></div>
 <h2 id="truss">Υπερστατικό δικτύωμα: μέθοδος δυσκαμψίας ζωντανά</h2>
-<p>Παραδείγματα 16.6 και 16.7: τρεις ράβδοι (EA = 120 MN) από στηρίξεις σε ύψος 3 m κρατούν τον κόμβο D. Μετακίνησε τη στήριξη C και άλλαξε το φορτίο. Μπλε: εφελκυσμός, κόκκινο: θλίψη, πάχος ανάλογο της δύναμης· η διακεκομμένη μορφή είναι μεγεθυμένη.</p>
+<p>Παραδείγματα 16.9 και 16.10: τρεις ράβδοι (EA = 120 MN) από στηρίξεις σε ύψος 3 m κρατούν τον κόμβο D. Μετακίνησε τη στήριξη C και άλλαξε το φορτίο. Μπλε: εφελκυσμός, κόκκινο: θλίψη, πάχος ανάλογο της δύναμης· η διακεκομμένη μορφή είναι μεγεθυμένη.</p>
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>F<sub>x</sub> (kN)</b><input id="tFx" type="number" value="10"><b>F<sub>y</sub> κάτω (kN)</b><input id="tFy" type="number" value="50"></div>
 <label>θέση στήριξης C: <b id="tcv"></b></label><input type="range" id="tc" min="0.5" max="6" step="0.1" value="3">
 <canvas id="ct" width="720" height="380"></canvas>
@@ -42,7 +42,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <details open><summary>Θέμα 16.Θ2 · πρόβολο δικτύωμα με μητρώα</summary>
 <p>1. AC: 33,33·[1 0; 0 0]· BC (c = 0,6, s = −0,8): [7,2 −9,6; −9,6 12,8] MN/m.<br>2. K<sub>ff</sub> = [40,53 −9,6; −9,6 12,8] → u<sub>C</sub> = −0,54 mm, v<sub>C</sub> = −2,28 mm.<br>3. N<sub>AC</sub> = −18 kN (θλίψη), N<sub>BC</sub> = 30 kN (εφελκυσμός).<br>4. Κόμβος C: 30·4/5 = 24 ✓, 30·3/5 = 18 ✓.</p></details>
 <h2 id="code">Ο κώδικας του κεφαλαίου (numpy)</h2>
-<p>Η μέθοδος δυσκαμψίας σε είκοσι γραμμές· λύνει το Παράδειγμα 16.7. Άλλαξε κόμβους, ράβδους ή φορτία και ξανατρέξε.</p>
+<p>Η μέθοδος δυσκαμψίας σε είκοσι γραμμές· λύνει το Παράδειγμα 16.10. Άλλαξε κόμβους, ράβδους ή φορτία και ξανατρέξε.</p>
 <textarea id="c1" rows="34"># Κεφ. 16: επίπεδο δικτύωμα με τη μέθοδο δυσκαμψίας (numpy)
 import numpy as np
 
@@ -63,7 +63,7 @@ def truss(nodes, bars, EA, fixed, loads):
     R = K @ u - F                                            # αντιδράσεις
     return K[np.ix_(free, free)], u, N, R
 
-# Παράδειγμα 16.7: στηρίξεις A(-2,3), B(0,3), C(3,3), κόμβος D(0,0)
+# Παράδειγμα 16.10: στηρίξεις A(-2,3), B(0,3), C(3,3), κόμβος D(0,0)
 nodes = [(-2, 3), (0, 3), (3, 3), (0, 0)]
 bars = [(0, 3), (1, 3), (2, 3)]
 EA = [200e9*600e-6]*3                                        # N

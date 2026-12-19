@@ -21,28 +21,28 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <header><h1>Στατική · Κεφάλαιο 14: Τριβή</h1></header>
 <main>
 <p>Ολίσθηση ή ανατροπή με δεδομένα που αλλάζεις, κεκλιμένο επίπεδο με τον κώνο τριβής, σχοινί σε δέστρα, κοχλίας και ο κώδικας του κεφαλαίου στον browser.</p>
-<p><a class="ar" href="ar.html?m=wedge14_model">Η σφήνα του Παρ. 14.5 σε AR</a> <a class="ar" href="ar.html?m=wedge14_fbd">με τις δυνάμεις</a></p>
+<p><a class="ar" href="ar.html?m=wedge14_model">Η σφήνα του Παρ. 14.8 σε AR</a> <a class="ar" href="ar.html?m=wedge14_fbd">με τις δυνάμεις</a></p>
 <p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
 <h2 id="slide">Ολίσθηση ή ανατροπή;</h2>
-<p>Η ντουλάπα του Παραδείγματος 14.3. Σύρε το ύψος της P: κάτω από το κρίσιμο ύψος ολισθαίνει, πάνω από αυτό ανατρέπεται. Η μπλε κουκκίδα δείχνει πού βρίσκεται η N τη στιγμή που ξεκινά η κίνηση.</p>
+<p>Η ντουλάπα του Παραδείγματος 14.6. Σύρε το ύψος της P: κάτω από το κρίσιμο ύψος ολισθαίνει, πάνω από αυτό ανατρέπεται. Η μπλε κουκκίδα δείχνει πού βρίσκεται η N τη στιγμή που ξεκινά η κίνηση.</p>
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (N)</b><input id="sW" type="number" value="800"><b>μ<sub>s</sub></b><input id="sm" type="number" value="0.4" step="0.05">
 <b>πλάτος b (m)</b><input id="sb" type="number" value="0.6" step="0.1"><b>ύψος H (m)</b><input id="sH" type="number" value="1.8" step="0.1"></div>
 <label>ύψος της P: <b id="shv"></b></label><input type="range" id="sh" min="0.05" max="3" step="0.05" value="1.2">
 <canvas id="cs" width="720" height="360"></canvas>
 <div class="res" id="sr"></div>
 <h2 id="incl">Κεκλιμένο επίπεδο και κώνος τριβής</h2>
-<p>Το σώμα του Παραδείγματος 14.2 με οριζόντια P. Άλλαξε την κλίση και τον συντελεστή: η πορτοκαλί περιοχή είναι ο κώνος τριβής. Όσο η συνισταμένη R μένει μέσα του, το σώμα ισορροπεί.</p>
+<p>Το σώμα του Παραδείγματος 14.5 με οριζόντια P. Άλλαξε την κλίση και τον συντελεστή: η πορτοκαλί περιοχή είναι ο κώνος τριβής. Όσο η συνισταμένη R μένει μέσα του, το σώμα ισορροπεί.</p>
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (N)</b><input id="iW" type="number" value="200"><b>μ<sub>s</sub></b><input id="im" type="number" value="0.25" step="0.05"><b>θ (°)</b><input id="it" type="number" value="25"><b>P (N)</b><input id="iP" type="number" value="100"></div>
 <canvas id="ci" width="720" height="330"></canvas>
 <div class="res" id="ir"></div>
 <h2 id="belt">Σχοινί σε δέστρα</h2>
-<p>Παράδειγμα 14.7: T<sub>2</sub> = T<sub>1</sub> e<sup>μβ</sup>. Πρόσθεσε στροφές και δες πόσο μικρή γίνεται η δύναμη που κρατά το πλοίο.</p>
+<p>Παράδειγμα 14.10: T<sub>2</sub> = T<sub>1</sub> e<sup>μβ</sup>. Πρόσθεσε στροφές και δες πόσο μικρή γίνεται η δύναμη που κρατά το πλοίο.</p>
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>T<sub>2</sub> (N)</b><input id="bT" type="number" value="2000"><b>μ<sub>s</sub></b><input id="bm" type="number" value="0.3" step="0.05"></div>
 <label>στροφές: <b id="bnv"></b></label><input type="range" id="bn" min="0.25" max="4" step="0.25" value="1.5">
 <canvas id="cbl" width="720" height="260"></canvas>
 <div class="res" id="br"></div>
 <h2 id="screw">Κοχλίας: δύναμη, απόδοση, αυτοσυγκράτηση</h2>
-<p>Ο γρύλος του Παραδείγματος 14.6. Μεγάλωσε την πρόοδο: η απόδοση ανεβαίνει, αλλά κάποια στιγμή ο κοχλίας παύει να κρατά το φορτίο μόνος του.</p>
+<p>Ο γρύλος του Παραδείγματος 14.9. Μεγάλωσε την πρόοδο: η απόδοση ανεβαίνει, αλλά κάποια στιγμή ο κοχλίας παύει να κρατά το φορτίο μόνος του.</p>
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (kN)</b><input id="kW" type="number" value="20"><b>r (mm)</b><input id="kr" type="number" value="10"><b>μ<sub>s</sub></b><input id="km" type="number" value="0.2" step="0.05"><b>μοχλός (mm)</b><input id="ka" type="number" value="300"></div>
 <label>πρόοδος l: <b id="klv"></b></label><input type="range" id="kl" min="1" max="40" step="0.5" value="4">
 <div class="res" id="kr2"></div>
@@ -52,11 +52,11 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <details open><summary>Θέμα 14.Θ2 · πέδη ταινίας</summary>
 <p>1. T<sub>1</sub> = T<sub>2</sub> e<sup>μβ</sup>, (T<sub>1</sub> − T<sub>2</sub>) r = M.<br>2. e<sup>0,35·4,712</sup> = 5,204 → T<sub>2</sub> = 285,5 N, T<sub>1</sub> = 1485,5 N.<br>3. Μοχλός: P · 0,8 = T<sub>2</sub> · 0,12 → P = 42,8 N.<br>4. Με αντίθετη φορά ροπής το σφιχτό άκρο πάει στον μοχλό: P = 222,8 N, πέντε φορές περισσότερο.</p></details>
 <h2 id="code">Ο κώδικας του κεφαλαίου</h2>
-<p>Όλες οι δυνατές κινήσεις του Παραδείγματος 14.14, και οι υπολογισμοί κοχλία και δέστρας:</p>
+<p>Όλες οι δυνατές κινήσεις του Παραδείγματος 14.17, και οι υπολογισμοί κοχλία και δέστρας:</p>
 <textarea id="c1" rows="30"># Κεφ. 14: τριβή — έλεγχος όλων των πιθανών κινήσεων και επιλογή της πρώτης που συμβαίνει
 from math import pi, exp, atan, tan, degrees
 
-# Παράδειγμα 14.14: A (400 N, 0,3 x 0,6 m) πάνω στο B (600 N), P στην κορυφή του A
+# Παράδειγμα 14.17: A (400 N, 0,3 x 0,6 m) πάνω στο B (600 N), P στην κορυφή του A
 WA, WB, b, h = 400.0, 600.0, 0.3, 0.6
 mu_AB, mu_fl = 0.4, 0.15
 cases = {
@@ -73,7 +73,7 @@ print(&quot;Συμβαίνει πρώτα:&quot;, first, f&quot;(P = {cases[firs
 P = cases[first]
 print(f&quot;τριβή A-B: {P:.1f} &lt;= {mu_AB*WA:.1f} N,  δάπεδο: {P:.1f} &lt;= {mu_fl*(WA+WB):.1f} N&quot;)
 
-# Κοχλίας (Παράδειγμα 14.6) και ιμάντας (Παράδειγμα 14.7)
+# Κοχλίας (Παράδειγμα 14.9) και δέστρα (Παράδειγμα 14.10)
 W, r, l, mu, arm = 20e3, 0.010, 0.004, 0.2, 0.3
 th, phi = atan(l / (2 * pi * r)), atan(mu)
 print(f&quot;κοχλίας: θ = {degrees(th):.2f}°, φ = {degrees(phi):.2f}°, &quot;

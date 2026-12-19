@@ -20,17 +20,17 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 </style></head><body>
 <header><h1>Στατική · Κεφάλαιο 10: Δικτυώματα</h1></header>
 <main>
-<p>Δικτύωμα Pratt με φορτίο που σέρνεις, η μέθοδος των τομών σε όποιο φάτνωμα διαλέξεις, ο λύτης του κεφαλαίου στον browser και η στέγη του Παραδείγματος 10.5 σε AR.</p>
+<p>Δικτύωμα Pratt με φορτίο που σέρνεις, η μέθοδος των τομών σε όποιο φάτνωμα διαλέξεις, ο λύτης του κεφαλαίου στον browser και η στέγη του Παραδείγματος 10.7 σε AR.</p>
 <p><a class="ar" href="ar.html?m=truss10_model">Το ζευκτό σε AR</a> <a class="ar" href="ar.html?m=truss10_fbd">με τις δυνάμεις των ράβδων</a></p>
 <p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
 <h2 id="truss">Pratt με κινητό φορτίο</h2>
-<p>Το δικτύωμα του Παραδείγματος 10.4 (6 φατνώματα 4 m, ύψος 3 m). Σύρε το όχημα κατά μήκος του κάτω πέλματος. Μπλε: εφελκυσμός, κόκκινο: θλίψη, πάχος ανάλογο της δύναμης.</p>
+<p>Το δικτύωμα του Παραδείγματος 10.6 (6 φατνώματα 4 m, ύψος 3 m). Σύρε το όχημα κατά μήκος του κάτω πέλματος. Μπλε: εφελκυσμός, κόκκινο: θλίψη, πάχος ανάλογο της δύναμης.</p>
 <label>θέση οχήματος: <b id="pv"></b></label><input type="range" id="pos" min="1" max="5" step="1" value="3">
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>όχημα (kN)</b><input id="P" type="number" value="40"><b>+ 15 kN σε κάθε κόμβο</b><input id="dead" type="checkbox" style="width:auto"></div>
 <canvas id="ct" width="720" height="330"></canvas>
 <div class="res" id="tr"></div>
 <h2 id="ritter">Μέθοδος των τομών (Ritter)</h2>
-<p>Διάλεξε φάτνωμα: η τομή κόβει άνω χορδή, διαγώνιο και κάτω χορδή. Φορτία 15 kN σε κάθε κάτω κόμβο, όπως στο Παράδειγμα 10.4. Οι κουκκίδες είναι τα σημεία Ritter.</p>
+<p>Διάλεξε φάτνωμα: η τομή κόβει άνω χορδή, διαγώνιο και κάτω χορδή. Φορτία 15 kN σε κάθε κάτω κόμβο, όπως στο Παράδειγμα 10.6. Οι κουκκίδες είναι τα σημεία Ritter.</p>
 <label>φάτνωμα: <b id="kv"></b></label><input type="range" id="pan" min="1" max="6" step="1" value="3">
 <canvas id="cr" width="720" height="330"></canvas>
 <div class="res" id="rr"></div>

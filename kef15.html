@@ -30,13 +30,13 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <canvas id="cm" width="720" height="360"></canvas>
 <div class="res" id="mr"></div>
 <h2 id="stab">Δυναμική ενέργεια και ευστάθεια</h2>
-<p>Η ράβδος του Παραδείγματος 15.5 με στρεπτικό ελατήριο: V(θ) = ½Kθ² + W(L/2)cosθ. Άλλαξε το K: όταν K > WL/2 η κατακόρυφη θέση γίνεται ευσταθής (πράσινη κουκκίδα σε ελάχιστο).</p>
+<p>Η ράβδος του Παραδείγματος 15.12 με στρεπτικό ελατήριο: V(θ) = ½Kθ² + W(L/2)cosθ. Άλλαξε το K: όταν K > WL/2 η κατακόρυφη θέση γίνεται ευσταθής (πράσινη κουκκίδα σε ελάχιστο).</p>
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (N)</b><input id="sW" type="number" value="400"><b>L (m)</b><input id="sL" type="number" value="1.5" step="0.1"></div>
 <label>K (N·m/rad): <b id="sKv"></b></label><input type="range" id="sK" min="20" max="600" step="5" value="200">
 <canvas id="cs" width="720" height="320"></canvas>
 <div class="res" id="sr"></div>
 <h2 id="il">Γραμμή επιρροής και κινητό φορτίο</h2>
-<p>Η δοκός του Παραδείγματος 15.6 (άνοιγμα 8 m, πρόβολος 2 m). Σύρε το φορτίο: η ροπή στο D ισούται με P επί την τεταγμένη της γραμμής επιρροής κάτω από το φορτίο.</p>
+<p>Η δοκός του Παραδείγματος 15.13 (άνοιγμα 8 m, πρόβολος 2 m). Σύρε το φορτίο: η ροπή στο D ισούται με P επί την τεταγμένη της γραμμής επιρροής κάτω από το φορτίο.</p>
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>P (kN)</b><input id="iP" type="number" value="50"><b>θέση D (m)</b><input id="iD" type="number" value="3" step="0.5"></div>
 <label>θέση φορτίου x: <b id="ixv"></b></label><input type="range" id="ix" min="0" max="10" step="0.05" value="3">
 <canvas id="ci" width="720" height="330"></canvas>
@@ -47,7 +47,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <details open><summary>Θέμα 15.Θ2 · ανάποδο εκκρεμές με δύο ελατήρια</summary>
 <p>1. V = kL²sin²θ + WL cosθ.<br>2. V′ = sinθ(2kL²cosθ − WL) = 0 → θ = 0 ή cosθ = W/(2kL).<br>3. V″(0) = 2kL² − WL > 0 → k > 250 N/m.<br>4. Για k = 400: θ = 0 ευσταθής (V″ = 432)· θ = ±51,32° ασταθής (V″ = −702).</p></details>
 <h2 id="code">Ο κώδικας του κεφαλαίου (sympy)</h2>
-<p>Συμβολική λύση του Παραδείγματος 15.1 και θέσεις ισορροπίας του Παραδείγματος 15.7. Η πρώτη εκτέλεση φορτώνει τη sympy και αργεί λίγα δευτερόλεπτα.</p>
+<p>Συμβολική λύση του Παραδείγματος 15.1 και θέσεις ισορροπίας του Παραδείγματος 15.14. Η πρώτη εκτέλεση φορτώνει τη sympy και αργεί λίγα δευτερόλεπτα.</p>
 <textarea id="c1" rows="30"># Κεφ. 15: δυνατά έργα και ευστάθεια με συμβολικό υπολογισμό (sympy)
 import sympy as sp
 th = sp.symbols(&quot;theta&quot;)
@@ -59,7 +59,7 @@ dU = -P*sp.diff(xC, th) - W*sp.diff(yB, th)      # P προς τα αριστε�
 Psol = sp.solve(sp.Eq(dU, 0), P)[0]
 print(&quot;P =&quot;, sp.simplify(Psol), &quot;=&quot;, float(Psol.subs({W: 600, th: sp.pi/6})), &quot;N&quot;)
 
-# Παράδειγμα 15.7: V(θ) = ελατήριο + βάρος, ισορροπία και ευστάθεια
+# Παράδειγμα 15.14: V(θ) = ελατήριο + βάρος, ισορροπία και ευστάθεια
 k, s0, Wb, L, h = 400, 0.5, 100, 1.0, 1.0
 s = sp.sqrt(L**2 + h**2 - 2*L*h*sp.sin(th))       # μήκος ελατηρίου AB
 V = sp.Rational(1, 2)*k*(s - s0)**2 + Wb*L/2*sp.sin(th)
