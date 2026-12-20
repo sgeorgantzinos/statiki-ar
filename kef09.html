@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Στατική, Κεφάλαιο 9: ψηφιακό συνοδευτικό</title>
+<title>Στατική, Κεφάλαιο 9: ψηφιακό συνοδευτικό</title><script src="print.js"></script>
 <style>
 body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
 header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
@@ -133,7 +133,7 @@ function mohr(){
  const ax=130,ay=200,L=95,r=t*Math.PI/180,rp=tp*Math.PI/180;
  const line=(a,l,col,w,txt)=>{xm.strokeStyle=col;xm.lineWidth=w;xm.beginPath();xm.moveTo(ax-l*Math.cos(a),ay+l*Math.sin(a));xm.lineTo(ax+l*Math.cos(a),ay-l*Math.sin(a));xm.stroke();if(txt)lab(xm,txt,ax+(l+6)*Math.cos(a),ay-(l+6)*Math.sin(a),col);};
  line(0,L,"#9aa7b0",1.5,"x");line(Math.PI/2,L,"#9aa7b0",1.5,"y");
- xm.setLineDash([6,4]);line(rp,L,"#C62828",1.2,"Imax");xm.setLineDash([]);
+ xm.setLineDash([6,4]);line(rp,L*1.35,"#C62828",1.2,"Imax");xm.setLineDash([]);
  line(r,L,"#1565C0",2.5,"u");line(r+Math.PI/2,L,"#1565C0",2.5,"v");
  // δεξιά: κύκλος
  const Imx=Iav+R,sc=Math.min(400/Math.max(Imx,1e-9),150/Math.max(R,1e-9)),ox=280,oy=200,P=(I,J)=>[ox+sc*I,oy-sc*J];
@@ -144,7 +144,7 @@ function mohr(){
  xm.fillStyle="#657982";xm.beginPath();xm.arc(a[0],a[1],5,0,7);xm.fill();lab(xm,"A (x)",a[0]+7,a[1]-7,"#657982");
  a=P(Iu,Iuv);b=P(Iv,-Iuv);xm.strokeStyle="#1565C0";xm.lineWidth=2.5;xm.beginPath();xm.moveTo(...a);xm.lineTo(...b);xm.stroke();
  xm.fillStyle="#1565C0";xm.beginPath();xm.arc(a[0],a[1],6,0,7);xm.fill();lab(xm,"u",a[0]+8,a[1]+16,"#1565C0");
- [[Iav+R,"Imax"],[Iav-R,"Imin"]].forEach(([I,t])=>{const p=P(I,0);xm.fillStyle="#C62828";xm.beginPath();xm.arc(p[0],p[1],5,0,7);xm.fill();lab(xm,t,p[0]-14,p[1]+20,"#C62828");});
+ [[Iav+R,"Imax"],[Iav-R,"Imin"]].forEach(([I,t])=>{const p=P(I,0);xm.fillStyle="#C62828";xm.beginPath();xm.arc(p[0],p[1],5,0,7);xm.fill();lab(xm,t,t=="Imin"?p[0]-44:p[0]+8,p[1]+20,"#C62828");});
  mr.innerHTML=`I<sub>u</sub> = ${f2(Iu)} · I<sub>v</sub> = ${f2(Iv)} · I<sub>uv</sub> = ${f2(Iuv)} (10⁶ mm⁴)<br>κέντρο ${f2(Iav)}, ακτίνα ${f2(R)} · I<sub>max</sub> = ${f2(Iav+R)} στις θ<sub>p</sub> = ${tp.toFixed(1).replace(".",",")}° · I<sub>min</sub> = ${f2(Iav-R)}`;
 }
 ["mx","my","mxy","th"].forEach(i=>document.getElementById(i).oninput=mohr);mohr();

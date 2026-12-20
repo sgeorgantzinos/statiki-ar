@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Στατική, Κεφάλαιο 14: ψηφιακό συνοδευτικό</title>
+<title>Στατική, Κεφάλαιο 14: ψηφιακό συνοδευτικό</title><script src="print.js"></script>
 <style>
 body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
 header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
@@ -112,11 +112,18 @@ function drawIncl(){
  $("ir").innerHTML=`N = ${f1(N)} N · απαιτούμενη τριβή F = ${f1(Math.abs(F))} N ${F>=0?"(προς τα πάνω της κλίσης)":"(προς τα κάτω)"} · μ<sub>s</sub>N = ${f1(mu*N)} N<br><b>${ok?"Ισορροπεί":"Δεν ισορροπεί: "+(F>0?"ολισθαίνει προς τα κάτω":"ανεβαίνει")}</b> · περιοχή ισορροπίας: ${f1(Math.max(Pmin,0))} ≤ P ≤ ${isFinite(Pmax)?f1(Pmax):"∞"} N`;}
 function drawBelt(){
  const T2=+$("bT").value,mu=+$("bm").value,n=+$("bn").value,b=2*Math.PI*n,k=Math.exp(mu*b),T1=T2/k;$("bnv").textContent=String(n).replace(".",",")+" (β = "+f2(b)+" rad)";
- const c=$("cbl").getContext("2d");c.clearRect(0,0,720,260);c.fillStyle="#DCE8EF";c.strokeStyle="#173448";c.fillRect(330,40,60,180);c.strokeRect(330,40,60,180);
- const turns=Math.ceil(n*2);c.strokeStyle="#D9831F";c.lineWidth=3;for(let i=0;i<turns;i++){const y=190-i*130/Math.max(turns,1);c.beginPath();c.moveTo(330,y);c.lineTo(390,y-130/Math.max(turns,1)/2);c.stroke();}
- c.beginPath();c.moveTo(330,190);c.lineTo(120,190);c.moveTo(390,190-130+130/Math.max(turns,1)/2);c.lineTo(600,190-130+130/Math.max(turns,1)/2);c.stroke();
- arrow(c,120,190,60,190,"#1565C0",3);arrow(c,600,190-130+130/Math.max(turns,1)/2,670,190-130+130/Math.max(turns,1)/2,"#C62828",3);
- lab(c,"T₁ = "+f1(T1)+" N",40,215,"#1565C0","bold 14px system-ui");lab(c,"T₂ = "+f1(T2)+" N",560,40+130/Math.max(turns,1)/2,"#C62828","bold 14px system-ui");
+ // δέστρα σε κάτοψη: το σχοινί τυλίγεται n στροφές (σπείρα για να ξεχωρίζουν οι στροφές)
+ const c=$("cbl").getContext("2d");c.clearRect(0,0,720,260);const cx=300,cy=132,R=58,dr=5;
+ c.fillStyle="#DCE8EF";c.strokeStyle="#173448";c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,R-3,0,7);c.fill();c.stroke();
+ c.fillStyle="#173448";c.beginPath();c.arc(cx,cy,3,0,7);c.fill();lab(c,"δέστρα (κάτοψη)",cx-52,cy+R+dr*n+26,"#657982","12px system-ui");
+ const P=t=>{const a=-Math.PI/2-t,r=R+dr*t/(2*Math.PI);return[cx+r*Math.cos(a),cy+r*Math.sin(a),a];};
+ c.strokeStyle="#D9831F";c.lineWidth=3;c.beginPath();c.moveTo(cx+230,cy-R);c.lineTo(cx,cy-R);
+ const N=Math.max(24,Math.ceil(b*40));for(let i=0;i<=N;i++){const p=P(b*i/N);c.lineTo(p[0],p[1]);}
+ const E=P(b),ux=Math.sin(E[2]),uy=-Math.cos(E[2]),L1=150;c.lineTo(E[0]+ux*L1,E[1]+uy*L1);c.stroke();
+ arrow(c,cx+230,cy-R,cx+300,cy-R,"#C62828",3);lab(c,"T₂ = "+f1(T2)+" N",cx+215,cy-R-12,"#C62828","bold 14px system-ui");
+ arrow(c,E[0]+ux*L1,E[1]+uy*L1,E[0]+ux*(L1+60),E[1]+uy*(L1+60),"#1565C0",3);
+ lab(c,"T₁ = "+f1(T1)+" N",E[0]+ux*(L1+60)+(ux<-.3?-120:8),E[1]+uy*(L1+60)+(uy>.3?20:-10),"#1565C0","bold 14px system-ui");
+ lab(c,"β = 2π·"+String(n).replace(".",",")+" = "+f2(b)+" rad",cx-R-150,cy-R+6,"#173448","13px system-ui");
  $("br").innerHTML=`e<sup>μβ</sup> = ${f2(k)} · <b>T<sub>1</sub> = ${f1(T1)} N</b> για T<sub>2</sub> = ${f1(T2)} N · η ακτίνα της δέστρας δεν παίζει ρόλο`;}
 function drawScrew(){
  const W=+$("kW").value*1000,r=+$("kr").value/1000,mu=+$("km").value,arm=+$("ka").value/1000,l=+$("kl").value/1000;$("klv").textContent=f1(l*1000)+" mm";

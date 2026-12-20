@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Στατική, Κεφάλαιο 12: ψηφιακό συνοδευτικό</title>
+<title>Στατική, Κεφάλαιο 12: ψηφιακό συνοδευτικό</title><script src="print.js"></script>
 <style>
 body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
 header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
@@ -188,7 +188,7 @@ function beamDraw(){const c=beamCfg,P=+bP.value||0,a=+ba.value*c.L;bav.textConte
  xb.fillStyle="#B8C7D1";xb.strokeStyle="#173448";xb.lineWidth=1.2;xb.fillRect(Xp(0),by-6,s*c.L,12);xb.strokeRect(Xp(0),by-6,s*c.L,12);
  tri(xb,Xp(c.A),by+6,false);tri(xb,Xp(c.B),by+6,true);lab(xb,"A",Xp(c.A)-18,by+30,"#173448","600 13px system-ui");lab(xb,"B",Xp(c.B)+10,by+30,"#173448","600 13px system-ui");
  for(const l of loads){if(l[0]==="P"){const m=Math.hypot(l[2],l[3]);const ux=l[2]/m,uy=l[3]/m;const col=(P&&l===loads[loads.length-1])?"#098A8A":"#C62828";
-   arrow(xb,Xp(l[1])-ux*45,by-8+uy*45,Xp(l[1]),by-8,col);lab(xb,fn(m)+" kN",Xp(l[1])+5-ux*45,by-56,col,"12px system-ui");}
+   arrow(xb,Xp(l[1])-ux*45,by-8+uy*45,Xp(l[1]),by-8,col);lab(xb,fn(m)+" kN",Xp(l[1])+(Xp(l[1])>640?-58:5)-ux*45,by-56,col,"12px system-ui");}
   else if(l[0]==="C"){arcM(xb,Xp(l[1]),by-22,l[2]<0,"#6A1B9A");lab(xb,fn(Math.abs(l[2]))+" kN·m",Xp(l[1])-24,by-42,"#6A1B9A","12px system-ui");}
   else{const n=Math.max(3,Math.round((l[2]-l[1])*s/30));for(let i=0;i<=n;i++){const x=l[1]+(l[2]-l[1])*i/n,h=8+2.2*wfun(l,x);arrow(xb,Xp(x),by-8-h,Xp(x),by-8,"#C62828",1.3);}
    xb.beginPath();xb.moveTo(Xp(l[1]),by-16-2.2*l[3]);xb.lineTo(Xp(l[2]),by-16-2.2*l[4]);xb.stroke();lab(xb,fn(Math.max(l[3],l[4]))+" kN/m",Xp((l[1]+l[2])/2)-25,by-22-2.2*Math.max(l[3],l[4]),"#C62828","12px system-ui");}}
@@ -198,7 +198,7 @@ function beamDraw(){const c=beamCfg,P=+bP.value||0,a=+ba.value*c.L;bav.textConte
   xb.fillStyle=col+"2e";xb.strokeStyle=col;xb.lineWidth=1.6;xb.beginPath();xb.moveTo(Xp(0),y0);X.forEach((x,i)=>xb.lineTo(Xp(x),y0+vals[i]*sc));xb.lineTo(Xp(c.L),y0);xb.closePath();xb.fill();xb.stroke();
   lab(xb,name,6,y0-hh+4,col,"600 13px system-ui");
   let im=0,in_=0;vals.forEach((v,i)=>{if(v>vals[im])im=i;if(v<vals[in_])in_=i;});
-  [im,in_].forEach(i=>{if(Math.abs(vals[i])>1e-6){const lo=vals[i]*sc>0,inQ=name==="Q"&&lo;lab(xb,f2(vals[i]),inQ?Math.min(660,Xp(X[i])+6):Math.min(660,Xp(X[i])+4),y0+vals[i]*sc+(inQ?-8:(lo?14:-4)),col,"12px system-ui");}});
+  [im,in_].forEach(i=>{if(Math.abs(vals[i])>1e-6){const lo=vals[i]*sc>0,inQ=name==="Q"&&lo;lab(xb,f2(vals[i]),inQ?Math.max(4,Xp(X[i])-58):Math.min(660,Xp(X[i])+4),y0+vals[i]*sc+(inQ?-6:(lo?14:-4)),col,"12px system-ui");}});
   return[vals[im],X[im],vals[in_],X[in_]];};
  plot(1,235,55,"#1565C0","Q");const m=plot(2,375,75,"#6A1B9A","M",true);
  br.innerHTML=`A<sub>x</sub> = ${f2(r.Ax)} · A<sub>y</sub> = ${f2(r.Ay)} · B<sub>y</sub> = ${f2(r.By)} kN<br>`+(m[0]>5e-3?`M<sup>+</sup><sub>max</sub> = ${f2(m[0])} kN·m στο x = ${f2(m[1])} m`:"")+(m[0]>5e-3&&m[2]<-5e-3?" · ":"")+(m[2]<-5e-3?`M<sup>−</sup><sub>max</sub> = ${f2(m[2])} kN·m στο x = ${f2(m[3])} m`:"");

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Στατική, Κεφάλαιο 10: ψηφιακό συνοδευτικό</title>
+<title>Στατική, Κεφάλαιο 10: ψηφιακό συνοδευτικό</title><script src="print.js"></script>
 <style>
 body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
 header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
@@ -102,7 +102,7 @@ const sc=105/1,ox=40,oy=250,Q=(x,y)=>[ox+x*26.5,oy-y*55];
 function draw(cx,F,opt){cx.clearRect(0,0,720,330);const mx=Math.max(...F.map(Math.abs),1);
  M.forEach(([a,b],k)=>{const f=F[k],A=Q(...N[a]),B=Q(...N[b]);cx.strokeStyle=Math.abs(f)<1e-6?"#9aa7b0":(f>0?"#1565C0":"#C62828");
   cx.lineWidth=Math.abs(f)<1e-6?1.5:2+6*Math.abs(f)/mx;cx.setLineDash(Math.abs(f)<1e-6?[6,4]:[]);cx.beginPath();cx.moveTo(...A);cx.lineTo(...B);cx.stroke();cx.setLineDash([]);
-  if(opt.labels&&Math.abs(f)>1e-6){const t=f2(Math.abs(f));cx.font="11px system-ui";const w=cx.measureText(t).width;const X=(A[0]+B[0])/2,Y=(A[1]+B[1])/2;
+  if(opt.labels&&Math.abs(f)>1e-6){const t=f2(Math.abs(f));cx.font="11px system-ui";const w=cx.measureText(t).width;const tt=Math.abs(A[0]-B[0])<1?.3:(Math.abs(A[1]-B[1])<1?.5:.64),X=A[0]+(B[0]-A[0])*tt,Y=Math.max(A[1],B[1])+(Math.min(A[1],B[1])-Math.max(A[1],B[1]))*(Math.abs(A[1]-B[1])<1?0:tt);
    cx.fillStyle="rgba(255,255,255,.85)";cx.fillRect(X-w/2-2,Y-8,w+4,14);lab(cx,t,X-w/2,Y+3,f>0?"#1565C0":"#C62828","11px system-ui");}});
  for(const k in N){const P=Q(...N[k]);cx.fillStyle="#fff";cx.strokeStyle="#173448";cx.lineWidth=1.5;cx.beginPath();cx.arc(P[0],P[1],4.5,0,7);cx.fill();cx.stroke();
   const ed=(k=="L0"||k=="L"+n);lab(cx,k,ed?P[0]+(k=="L0"?-30:14):P[0]-8,k[0]=="U"?P[1]-10:(ed?P[1]+4:P[1]+20),"#173448","600 12px system-ui");}
@@ -134,7 +134,7 @@ function rit(){const k=+pan.value;kv.textContent=k+"ο (L"+(k-1)+"–L"+k+")";co
  const V=R-15*(k-1);let lines=[];
  cut.forEach(([[a,b],j])=>{const f=r.F[j],oth=cut.filter(c=>c[1]!==j).map(c=>c[1]);let P=null,how;
   if(oth.length==2)P=isect(oth[0],oth[1]);else{const [q1,q2]=line(oth[0]);P=dist(j,q1)>1e-6?q1:q2;}
-  if(P){const d=dist(j,P),Mv=Mx(P[0]);how=`ΣM ως προς ${nameOf(P)} = 0 → |F| = M/d = ${f2(Mv)}/${f2(d)}`;const Z=Q(...P);xr.fillStyle="#2E7D32";xr.beginPath();xr.arc(Z[0],Z[1],7,0,7);xr.fill();lab(xr,"Ritter "+nameOf(P),Z[0]+16,Z[1]+(P[1]>0?-10:22),"#2E7D32","600 12px system-ui");}
+  if(P){const d=dist(j,P),Mv=Mx(P[0]);how=`ΣM ως προς ${nameOf(P)} = 0 → |F| = M/d = ${f2(Mv)}/${f2(d)}`;const Z=Q(...P);xr.fillStyle="#2E7D32";xr.beginPath();xr.arc(Z[0],Z[1],7,0,7);xr.fill();lab(xr,"Ritter "+nameOf(P),Z[0]+12,Z[1]+(P[1]>0?-30:42),"#2E7D32","600 12px system-ui");}
   else{const [p1,p2]=line(j),sn=Math.abs(p2[1]-p1[1])/Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);how=`χορδές παράλληλες: ΣF<sub>y</sub> = 0 → |F| = V/sinθ = ${f2(Math.abs(V))}/${f2(sn)}`;}
   lines.push(`<b>${a}${b}</b> = ${f2(f)} kN ${f>1e-6?"(Ε)":f<-1e-6?"(Θ)":""} · ${how}`);});
  rr.innerHTML=lines.join("<br>");}
