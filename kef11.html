@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Στατική, Κεφάλαιο 11: ψηφιακό συνοδευτικό</title>
+<title>Στατική, Κεφάλαιο 11: ψηφιακό συνοδευτικό</title><script src="print.js"></script>
 <style>
 body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
 header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
@@ -139,7 +139,7 @@ function ger(){const g=+gx.value;gv.textContent=f2(g)+" m";
  sup.forEach(([n,x],j)=>{const v=r[j];const y0=oy+62;xg.strokeStyle=xg.fillStyle="#1565C0";if(Math.abs(v)>1e-6){const L=Math.min(60,10+Math.abs(v)*1.6);xg.lineWidth=2;xg.beginPath();
   if(v>0){xg.moveTo(X(x),y0+L);xg.lineTo(X(x),y0+6);xg.stroke();xg.beginPath();xg.moveTo(X(x),y0);xg.lineTo(X(x)-4,y0+8);xg.lineTo(X(x)+4,y0+8);xg.fill();}
   else{xg.moveTo(X(x),y0);xg.lineTo(X(x),y0+L-6);xg.stroke();xg.beginPath();xg.moveTo(X(x),y0+L);xg.lineTo(X(x)-4,y0+L-8);xg.lineTo(X(x)+4,y0+L-8);xg.fill();}}
-  lab(xg,f2(v),X(x)+6,y0+30,"#1565C0","12px system-ui");});
+  lab(xg,f2(v)+" kN",X(x)+(X(x)>620?-62:6),y0+30,"#1565C0","12px system-ui");});
  const pr=prim.map((p,i)=>p?(i?"GC":"AG"):null).filter(Boolean).join(", "),su=prim.map((p,i)=>!p?(i?"GC":"AG"):null).filter(Boolean).join(", ");
  gr.innerHTML=`A<sub>y</sub> = ${f2(r[0])} · B<sub>y</sub> = ${f2(r[1])} · C<sub>y</sub> = ${f2(r[2])} kN · δύναμη άρθρωσης G = ${f2(Math.abs(r[3]))} kN<br>κύριο μέρος (μπλε): ${pr||"—"} · αναρτημένο (πορτοκαλί): ${su||"—"}`;}
 gx.oninput=ger;ger();

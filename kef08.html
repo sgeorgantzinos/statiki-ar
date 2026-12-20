@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Στατική, Κεφάλαιο 8: ψηφιακό συνοδευτικό</title>
+<title>Στατική, Κεφάλαιο 8: ψηφιακό συνοδευτικό</title><script src="print.js"></script>
 <style>
 body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
 header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
@@ -112,7 +112,7 @@ function gate(){
  xg.strokeStyle="#173448";xg.lineWidth=5;xg.beginPath();xg.moveTo(ox+3,Y(0));xg.lineTo(ox+3,Y(3));xg.stroke();
  xg.fillStyle="#fff";xg.beginPath();xg.arc(ox+3,Y(3),6,0,7);xg.fill();xg.lineWidth=2;xg.stroke();lab(xg,"A",ox+14,Y(3)+5,"#173448");lab(xg,"B",ox+14,Y(0)-4,"#173448");
  const sc=1.6;for(let y=.15;y<3;y+=.3){const w=g*Math.max(0,H-y)*b;if(w>.5)arr(xg,ox-w*sc,Y(y),ox,Y(y),"#C62828",1.5);}
- if(F>0){arr(xg,ox-190,Y(3-d),ox-1,Y(3-d),"#8E1B1B",3.5);lab(xg,"F = "+f2(F)+" kN",ox-300,Y(3-d)+5,"#8E1B1B");}
+ if(F>0){arr(xg,ox-190,Y(3-d),ox-1,Y(3-d),"#8E1B1B",3.5);lab(xg,"F = "+f2(F)+" kN",ox-200,Y(3-d)-10,"#8E1B1B");}
  gr.innerHTML=`F = ${f2(F)} kN · σε ${f2(d)} m κάτω από το A · A = ${f2(A)} kN · B (στοπ) = ${f2(B)} kN`+(H<3?" <span style='color:#657982'>(η θύρα βρέχεται εν μέρει)</span>":"");
 }
 Hs.oninput=gate;gate();

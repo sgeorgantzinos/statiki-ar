@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Στατική, Κεφάλαιο 15: ψηφιακό συνοδευτικό</title>
+<title>Στατική, Κεφάλαιο 15: ψηφιακό συνοδευτικό</title><script src="print.js"></script>
 <style>
 body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
 header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
@@ -106,7 +106,7 @@ function drawIL(){
  const il=s=>s<=D?s*(L-D)/L:(s<=L?D*(L-s)/L:-D*(s-L)/L),MD=P*il(x);
  const c=$("ci").getContext("2d");c.clearRect(0,0,720,330);const X=s=>60+s*60,yb=90,yi=230,sc=45;
  c.fillStyle="#DCE8EF";c.strokeStyle="#173448";c.fillRect(X(0),yb,600,10);c.strokeRect(X(0),yb,600,10);pin(c,X(0),yb+16);pin(c,X(L),yb+16);
- lab(c,"A",X(0)-16,yb+6);lab(c,"B",X(L)-4,yb-8);lab(c,"C",X(Lt)+6,yb+6);c.setLineDash([5,4]);c.strokeStyle="#657982";c.beginPath();c.moveTo(X(D),yb-20);c.lineTo(X(D),yi+60);c.stroke();c.setLineDash([]);lab(c,"D",X(D)-4,yb-24);
+ lab(c,"A",X(0)-16,yb+6);lab(c,"B",X(L)-4,yb-8);lab(c,"C",X(Lt)+6,yb+6);c.setLineDash([5,4]);c.strokeStyle="#657982";c.beginPath();c.moveTo(X(D),yb-20);c.lineTo(X(D),yi+60);c.stroke();c.setLineDash([]);lab(c,"D",X(D)-16,yb-24);
  arrow(c,X(x),yb-55,X(x),yb-2,"#C62828",3);lab(c,"P",X(x)+6,yb-40,"#C62828","bold 14px system-ui");
  c.strokeStyle="#173448";c.lineWidth=1;c.beginPath();c.moveTo(X(0),yi);c.lineTo(X(Lt),yi);c.stroke();
  c.fillStyle="rgba(106,27,154,.15)";c.strokeStyle="#6A1B9A";c.lineWidth=2;c.beginPath();c.moveTo(X(0),yi);[0,D,L,Lt].forEach(s=>c.lineTo(X(s),yi-il(s)*sc));c.lineTo(X(Lt),yi);c.closePath();c.fill();c.stroke();
