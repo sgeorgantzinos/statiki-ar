@@ -102,7 +102,7 @@ const sc=105/1,ox=40,oy=250,Q=(x,y)=>[ox+x*26.5,oy-y*55];
 function draw(cx,F,opt){cx.clearRect(0,0,720,330);const mx=Math.max(...F.map(Math.abs),1);
  M.forEach(([a,b],k)=>{const f=F[k],A=Q(...N[a]),B=Q(...N[b]);cx.strokeStyle=Math.abs(f)<1e-6?"#9aa7b0":(f>0?"#1565C0":"#C62828");
   cx.lineWidth=Math.abs(f)<1e-6?1.5:2+6*Math.abs(f)/mx;cx.setLineDash(Math.abs(f)<1e-6?[6,4]:[]);cx.beginPath();cx.moveTo(...A);cx.lineTo(...B);cx.stroke();cx.setLineDash([]);
-  if(opt.labels&&Math.abs(f)>1e-6){const t=f2(Math.abs(f));cx.font="11px system-ui";const w=cx.measureText(t).width;const X=(A[0]+B[0])/2,Y=(A[1]+B[1])/2;
+  if(opt.labels&&Math.abs(f)>1e-6){const t=f2(Math.abs(f));cx.font="11px system-ui";const w=cx.measureText(t).width;const tt=Math.abs(A[0]-B[0])<1?.3:(Math.abs(A[1]-B[1])<1?.5:.64),X=A[0]+(B[0]-A[0])*tt,Y=Math.max(A[1],B[1])+(Math.min(A[1],B[1])-Math.max(A[1],B[1]))*(Math.abs(A[1]-B[1])<1?0:tt);
    cx.fillStyle="rgba(255,255,255,.85)";cx.fillRect(X-w/2-2,Y-8,w+4,14);lab(cx,t,X-w/2,Y+3,f>0?"#1565C0":"#C62828","11px system-ui");}});
  for(const k in N){const P=Q(...N[k]);cx.fillStyle="#fff";cx.strokeStyle="#173448";cx.lineWidth=1.5;cx.beginPath();cx.arc(P[0],P[1],4.5,0,7);cx.fill();cx.stroke();
   const ed=(k=="L0"||k=="L"+n);lab(cx,k,ed?P[0]+(k=="L0"?-30:14):P[0]-8,k[0]=="U"?P[1]-10:(ed?P[1]+4:P[1]+20),"#173448","600 12px system-ui");}
