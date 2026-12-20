@@ -20,14 +20,16 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 </style></head><body>
 <header><h1>Στατική · Κεφάλαιο 10: Δικτυώματα</h1></header>
 <main>
-<p>Δικτύωμα Pratt με φορτίο που σέρνεις, η μέθοδος των τομών σε όποιο φάτνωμα διαλέξεις, ο λύτης του κεφαλαίου στον browser και η στέγη του Παραδείγματος 10.7 σε AR.</p>
+<p>Δικτύωμα Pratt με φορτίο που σέρνεις και τη γραμμή επιρροής κάθε ράβδου, η μέθοδος των τομών σε όποιο φάτνωμα διαλέξεις, ο λύτης του κεφαλαίου, ο κώδικας του μητρώου ισορροπίας και της βελτιστοποίησης στον browser και η στέγη του Παραδείγματος 10.7 σε AR.</p>
 <p><a class="ar" href="ar.html?m=truss10_model">Το ζευκτό σε AR</a> <a class="ar" href="ar.html?m=truss10_fbd">με τις δυνάμεις των ράβδων</a></p>
 <p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
 <h2 id="truss">Pratt με κινητό φορτίο</h2>
-<p>Το δικτύωμα του Παραδείγματος 10.6 (6 φατνώματα 4 m, ύψος 3 m). Σύρε το όχημα κατά μήκος του κάτω πέλματος. Μπλε: εφελκυσμός, κόκκινο: θλίψη, πάχος ανάλογο της δύναμης.</p>
+<p>Το δικτύωμα του Παραδείγματος 10.6 (6 φατνώματα 4 m, ύψος 3 m). Σύρε το όχημα κατά μήκος του κάτω πέλματος. Μπλε: εφελκυσμός, κόκκινο: θλίψη, πάχος ανάλογο της δύναμης. Κάτω από το δικτύωμα σχεδιάζεται η γραμμή επιρροής της ράβδου που διαλέγεις: η δύναμή της για μοναδιαίο φορτίο (1 kN) σε κάθε κόμβο του κάτω πέλματος. Η κουκκίδα δείχνει τη θέση του οχήματος· η δύναμη από το όχημα είναι P επί την τεταγμένη.</p>
 <label>θέση οχήματος: <b id="pv"></b></label><input type="range" id="pos" min="1" max="5" step="1" value="3">
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>όχημα (kN)</b><input id="P" type="number" value="40"><b>+ 15 kN σε κάθε κόμβο</b><input id="dead" type="checkbox" style="width:auto"></div>
 <canvas id="ct" width="720" height="330"></canvas>
+<div class="ring" style="grid-template-columns:auto 1fr"><b>γραμμή επιρροής της ράβδου</b><select id="mem" style="font:15px system-ui;padding:6px"></select></div>
+<canvas id="cil" width="720" height="190"></canvas>
 <div class="res" id="tr"></div>
 <h2 id="ritter">Μέθοδος των τομών (Ritter)</h2>
 <p>Διάλεξε φάτνωμα: η τομή κόβει άνω χορδή, διαγώνιο και κάτω χορδή. Φορτία 15 kN σε κάθε κάτω κόμβο, όπως στο Παράδειγμα 10.6. Οι κουκκίδες είναι τα σημεία Ritter.</p>
@@ -75,6 +77,65 @@ for n in (&quot;L1&quot;, &quot;L2&quot;, &quot;L3&quot;):
     print(f&quot;φορτίο στο {n}: U1L2 = {F[(&#x27;U1&#x27;, &#x27;L2&#x27;)]:6.2f} kN&quot;)
 </textarea>
 <button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<h2 id="rank">Μητρώο ισορροπίας: τάξη, αυτοεντάσεις και μηχανισμοί (Ενότητα 10.9)</h2>
+<p>Ο κώδικας της Ενότητας 10.9 (εμβάθυνση): η τάξη ρ του μητρώου ισορροπίας δίνει τις αυτοεντάσεις s και τους μηχανισμούς μ, εδώ για το δικτύωμα του Παραδείγματος 10.13 και για ένα επίπεδο tensegrity. Χρειάζεται τη scipy· η πρώτη εκτέλεση αργεί λίγο.</p>
+<textarea id="c2" rows="32">import numpy as np
+from scipy.linalg import null_space
+
+def eq_matrix(X, bars, sup):
+    """Μητρώο ισορροπίας A: στήλες = ράβδοι και αντιδράσεις, γραμμές = 2j."""
+    X = np.asarray(X, float); j = len(X)
+    A = np.zeros((2*j, len(bars) + len(sup)))
+    for k, (a, b) in enumerate(bars):
+        e = (X[b] - X[a]) / np.linalg.norm(X[b] - X[a])
+        A[2*a:2*a+2, k] += e; A[2*b:2*b+2, k] -= e
+    for k, (n, d) in enumerate(sup):
+        A[2*n + d, len(bars) + k] = 1.0
+    return A
+
+def count(A):
+    rho = np.linalg.matrix_rank(A)
+    s, mu = A.shape[1] - rho, A.shape[0] - rho
+    return int(rho), int(s), int(mu)
+
+# Παράδειγμα 10.13: δύο φατνώματα, διπλή διαγώνιος στο πρώτο
+X = [(0,0), (3,0), (6,0), (0,3), (3,3), (6,3)]
+bars = [(0,1),(1,2),(3,4),(4,5),(0,3),(1,4),(2,5),(0,4),(1,3)]
+sup = [(0,0), (0,1), (2,1)]          # άρθρωση στο 0, κύλιση στο 2
+A = eq_matrix(X, bars, sup)
+print("m+r-2j =", A.shape[1] - A.shape[0], " (rho, s, mu) =", count(A))
+S = null_space(A)[:, 0]; S /= S[7]    # κλίμακα: διαγώνιος 0-4 = +1
+print("αυτοένταση:", np.round(S[:len(bars)], 3) + 0.0)
+D = null_space(A.T)[:, 0]; D /= D[6]  # κλίμακα: u του κόμβου 3 = 1
+print("μηχανισμός u, v:", np.round(D[0::2], 2) + 0.0, np.round(D[1::2], 2) + 0.0)
+
+# Επίπεδο tensegrity: τετράγωνο με δύο διαγώνιες, χωρίς στηρίξεις
+X = [(0,0), (1,0), (1,1), (0,1)]
+bars = [(0,1),(1,2),(2,3),(3,0),(0,2),(1,3)]
+A = eq_matrix(X, bars, [])
+print("tensegrity (rho, s, mu) =", count(A))
+S = null_space(A)[:, 0]; S /= S[0]
+print("αυτοένταση:", np.round(S, 3) + 0.0)
+</textarea>
+<button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
+<h2 id="opt">Βελτιστοποίηση: το ελαφρύτερο δικτύωμα (Ενότητα 10.10)</h2>
+<p>Ο κώδικας της Ενότητας 10.10 (εμβάθυνση): η γωνία που ελαχιστοποιεί τον όγκο του προβόλου δύο ράβδων του Παραδείγματος 10.14 και το βέλτιστο βέλος ενός καλωδίου.</p>
+<textarea id="c3" rows="16">import numpy as np
+from scipy.optimize import minimize_scalar
+
+# Παράδειγμα 10.14: πρόβολος δύο ράβδων, P στο άκρο, άνοιγμα a
+f = lambda t: (1 + np.cos(t)**2) / (np.sin(t) * np.cos(t))   # V*σ/(P a)
+r = minimize_scalar(f, bounds=(0.1, 1.5), method="bounded")
+print(f"θ_opt = {np.degrees(r.x):.2f}°, Vσ/(Pa) = {r.fun:.3f}, h/a = {np.tan(r.x):.3f}")
+for deg in (30, 45, 60):
+    print(f"  θ = {deg}°: Vσ/(Pa) = {f(np.radians(deg)):.3f}")
+
+# Καλώδιο: όγκος ~ T_max * μήκος, n = f/L
+g = lambda n: np.sqrt(1 + 16*n**2) * (1 + 8*n**2/3) / (8*n)
+r = minimize_scalar(g, bounds=(0.02, 1.0), method="bounded")
+print(f"καλώδιο: n_opt = f/L = {r.x:.3f}, g = {r.fun:.3f}, g(0,1) = {g(0.1):.3f}")
+</textarea>
+<button onclick="run('c3','o3')">Τρέξε</button><pre id="o3"></pre>
 </main>
 <script>
 const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
@@ -117,7 +178,26 @@ function upd(){const k=+pos.value,P0=+P.value||0,L={};pv.textContent="L"+k;
  if(dead.checked)for(let i=1;i<n;i++)if(i!==k){const q=Q(i*p,0);arrow(xt,q[0],q[1]+56,48,"#9aa7b0");}
  const ib=M.findIndex(m=>m[0]=="U1"&&m[1]=="L2"),iu=M.findIndex(m=>m[0]=="U2"&&m[1]=="U3");
  tr.innerHTML=`Αντιδράσεις: L0 = ${f2(r.R[1])} kN, L6 = ${f2(r.R[2])} kN<br>Διαγώνιος U1L2: ${f2(r.F[ib])} kN ${r.F[ib]>1e-6?"(Ε)":r.F[ib]<-1e-6?"(Θ)":""} · άνω χορδή U2U3: ${f2(r.F[iu])} kN`;}
-["pos","P","dead"].forEach(i=>document.getElementById(i).oninput=upd);upd();
+// ---------- γραμμή επιρροής της επιλεγμένης ράβδου ----------
+const memSel=document.getElementById("mem"),cil=document.getElementById("cil"),xi=cil.getContext("2d");
+M.forEach(([a,b],j)=>{const o=document.createElement("option");o.value=j;o.textContent=a+b;memSel.appendChild(o);});
+memSel.value=M.findIndex(m=>m[0]=="U1"&&m[1]=="L2");
+function ilOf(j){const v=[];for(let k=0;k<=n;k++){const r=truss(N,M,S,{["L"+k]:[0,-1]});v.push(r?r.F[j]:0);}return v;}
+function drawIL(k,P0){const j=+memSel.value,v=ilOf(j),[a,b]=M[j];xi.clearRect(0,0,720,190);
+ const pm=Math.max(0,...v),nm=-Math.min(0,...v),sy=118/Math.max(pm+nm,1e-9),y0=44+pm*sy,X=i=>Q(i*p,0)[0],Y=u=>y0-u*sy;
+ xi.fillStyle="#173448";xi.font="600 13px system-ui";xi.fillText("γραμμή επιρροής "+a+b+" (kN ανά kN, + εφελκυσμός)",10,18);
+ for(let i=0;i<n;i++){const u1=v[i],u2=v[i+1];xi.beginPath();xi.moveTo(X(i),y0);xi.lineTo(X(i),Y(u1));xi.lineTo(X(i+1),Y(u2));xi.lineTo(X(i+1),y0);xi.closePath();
+  const pos=(u1+u2)>=0;xi.fillStyle=pos?"rgba(21,101,192,.18)":"rgba(198,40,40,.18)";xi.fill();}
+ xi.strokeStyle="#9aa7b0";xi.lineWidth=1;xi.beginPath();xi.moveTo(X(0)-10,y0);xi.lineTo(X(n)+10,y0);xi.stroke();
+ xi.lineWidth=2.5;xi.strokeStyle="#173448";xi.beginPath();v.forEach((u,i)=>i?xi.lineTo(X(i),Y(u)):xi.moveTo(X(i),Y(u)));xi.stroke();
+ v.forEach((u,i)=>{xi.fillStyle="#173448";xi.beginPath();xi.arc(X(i),Y(u),3,0,7);xi.fill();
+  if(Math.abs(u)>1e-6){const t=f2(u),w=xi.measureText(t).width;lab(xi,t,X(i)-w/2,Y(u)+(u>0?-8:16),u>0?"#1565C0":"#C62828","11px system-ui");}
+  lab(xi,"L"+i,X(i)-7,v[i]<-1e-6?y0-8:y0+18,"#657982","11px system-ui");});
+ xi.fillStyle="#D9831F";xi.beginPath();xi.arc(X(k),Y(v[k]),7,0,7);xi.fill();
+ return {j,v};}
+function upd2(){upd();const k=+pos.value,P0=+P.value||0,{j,v}=drawIL(k,P0),[a,b]=M[j];
+ tr.innerHTML+=`<br>Γραμμή επιρροής ${a}${b}: τεταγμένη στο L${k} = ${f2(v[k])} → από το όχημα ${f2(P0*v[k])} kN · μέγιστος εφελκυσμός ${f2(Math.max(0,...v)*P0)} kN, μέγιστη θλίψη ${f2(Math.min(0,...v)*P0)} kN`;}
+["pos","P","dead","mem"].forEach(i=>document.getElementById(i).oninput=upd2);memSel.onchange=upd2;upd2();
 // ---------- Ritter ----------
 const cr=document.getElementById("cr"),xr=cr.getContext("2d");
 function rit(){const k=+pan.value;kv.textContent=k+"ο (L"+(k-1)+"–L"+k+")";const L={};for(let i=1;i<n;i++)L["L"+i]=[0,-15];

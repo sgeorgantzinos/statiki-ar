@@ -13,10 +13,10 @@ p{color:#657982}
 <header><h1>Στατική · Κεφάλαιο 2: Διανύσματα και μαθηματικά εργαλεία</h1></header>
 <main>
 <p>Ο κώδικας του κεφαλαίου τρέχει εδώ, στον browser, χωρίς εγκατάσταση. Αλλάξτε ένα σημείο ή μια δύναμη και πατήστε «Τρέξε». Η πρώτη εκτέλεση φορτώνει την Python, το numpy και το sympy και κρατά μερικά δευτερόλεπτα.</p>
-<h2 id="code">Παραδείγματα 2.5 και 2.6: δυνάμεις συρματόσχοινων και συνισταμένη</h2>
+<h2 id="code">Παραδείγματα 2.10 και 2.11: δυνάμεις συρματόσχοινων και συνισταμένη</h2>
 <textarea id="c1" rows="24">import numpy as np
 
-# Βήμα 1: σημεία σε m και τάσεις σε kN (Παράδειγμα 2.10)
+# Βήμα 1 του Παραδείγματος 2.10: σημεία σε m, τάσεις σε kN
 A = np.array([0, 0, 8.0])
 B = np.array([4, -3, 0.0])
 C = np.array([-2, 5, 0.0])
@@ -32,12 +32,12 @@ T2 = force(T_AC, A, C)
 R = T1 + T2
 FR = np.linalg.norm(R)
 ang = np.degrees(np.arccos(R / FR))
-print(&quot;T1 =&quot;, T1.round(2), &quot; T2 =&quot;, T2.round(2))
-print(&quot;FR =&quot;, R.round(2), f&quot;|FR| = {FR:.2f} kN&quot;)
-print(&quot;γωνίες =&quot;, ang.round(2))
+print("T1 =", T1.round(2), " T2 =", T2.round(2))
+print("FR =", R.round(2), f"|FR| = {FR:.2f} kN")
+print("γωνίες =", ang.round(2))
 
 # Βήμα 6: έλεγχος, το άθροισμα των cos² των γωνιών είναι 1
-print(&quot;έλεγχος:&quot;, round(float(np.sum((R / FR)**2)), 6))
+print("έλεγχος:", round(float(np.sum((R / FR)**2)), 6))
 </textarea>
 <button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
 <h2 id="ex23">Παράδειγμα 2.8: συνισταμένη ομοεπίπεδων δυνάμεων</h2>
@@ -57,11 +57,11 @@ print(&quot;FR =&quot;, R.round(2), &quot;kN&quot;)
 print(f&quot;|FR| = {np.linalg.norm(R):.2f} kN, θ = {np.degrees(np.arctan2(R[1], R[0])):.2f}°&quot;)
 </textarea>
 <button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
-<h2 id="sys">Παράδειγμα 2.14: γραμμικό σύστημα με numpy και sympy</h2>
+<h2 id="sys">Παράδειγμα 2.18: γραμμικό σύστημα με numpy και sympy</h2>
 <textarea id="c3" rows="24">import numpy as np
 import sympy as sp
 
-# Παράδειγμα 2.14: σημεία σε m, βάρος σε kN
+# Παράδειγμα 2.18: σημεία σε m, βάρος σε kN
 A, B, C = np.array([2, 3, 6.]), np.array([-6, 3, 6.]), np.array([3, -2, 6.])
 W = 6.0
 u = lambda r: r / np.linalg.norm(r)
@@ -69,12 +69,12 @@ u = lambda r: r / np.linalg.norm(r)
 # Βήμα 3: οι στήλες του πίνακα είναι τα μοναδιαία διανύσματα
 U = np.column_stack([u(A), u(B), u(C)])
 b = np.array([0, 0, W])
-print(&quot;det =&quot;, round(np.linalg.det(U), 4))
+print("det =", round(np.linalg.det(U), 4))
 T = np.linalg.solve(U, b)               # Βήμα 5
-print(&quot;T_A, T_B, T_C =&quot;, T.round(3), &quot;kN&quot;)
+print("T_A, T_B, T_C =", T.round(3), "kN")
 
 # Βήμα 6: ανεξάρτητος έλεγχος, ακριβής λύση με sympy
-TA, TB, TC = sp.symbols(&quot;T_A T_B T_C&quot;)
+TA, TB, TC = sp.symbols("T_A T_B T_C")
 Us = sp.Matrix([[sp.Rational(2,7), -sp.Rational(6,9), sp.Rational(3,7)],
                 [sp.Rational(3,7),  sp.Rational(3,9), -sp.Rational(2,7)],
                 [sp.Rational(6,7),  sp.Rational(6,9),  sp.Rational(6,7)]])

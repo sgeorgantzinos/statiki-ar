@@ -12,7 +12,7 @@ def resultant(w, a, b, n=None):
 
 print("5.9   R = %.2f kN, x = %.2f m" % resultant(lambda x: 9 * (x / 4) ** 2, 0, 4))
 print("5.9   Simpson 8:  R = %.2f, x = %.2f" % resultant(lambda x: 9 * (x / 4) ** 2, 0, 4, 8))
-w = lambda x: 6 * np.exp(-x / 3)            # Άσκηση 5-39
+w = lambda x: 6 * np.exp(-x / 3)            # Άσκηση 5-73
 for n in (2, 6, 20):
-    print("5-39  Simpson %2d: R = %.4f kN" % ((n,) + resultant(w, 0, 6, n)[:1]))
-print("5-39  ακριβές:   R = %.4f kN, x = %.4f m" % resultant(w, 0, 6))
+    print("5-73  Simpson %2d: R = %.4f kN" % ((n,) + resultant(w, 0, 6, n)[:1]))
+print("5-73  ακριβές:   R = %.4f kN, x = %.4f m" % resultant(w, 0, 6))

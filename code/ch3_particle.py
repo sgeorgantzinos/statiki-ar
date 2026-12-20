@@ -3,7 +3,7 @@ import numpy as np
 def particle(A, ends, known):
     """Ισορροπία υλικού σημείου στο A με n άγνωστες δυνάμεις κατά
     τις γραμμές A->P (P στη λίστα ends) και γνωστές δυνάμεις known.
-    Επιστρέφει τα μέτρα (θετικό = εφελκυσμός)."""
+    Επιστρέφει τα μέτρα: θετικό σημαίνει εφελκυσμό."""
     A = np.asarray(A, float)
     U = np.column_stack([(P - A) / np.linalg.norm(P - A)
                          for P in np.asarray(ends, float)])   # Βήμα 3

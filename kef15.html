@@ -20,7 +20,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 </style></head><body>
 <header><h1>Στατική · Κεφάλαιο 15: Δυνατά έργα</h1></header>
 <main>
-<p>Μηχανισμοί που κινούνται και δίνουν τη δύναμη ισορροπίας με δυνατά έργα, η καμπύλη δυναμικής ενέργειας με τις θέσεις ισορροπίας, γραμμές επιρροής με κινητό φορτίο και ο κώδικας sympy στον browser.</p>
+<p>Μηχανισμοί που κινούνται και δίνουν τη δύναμη ισορροπίας με δυνατά έργα, η καμπύλη δυναμικής ενέργειας με τις θέσεις ισορροπίας, γραμμές επιρροής με κινητό φορτίο, ο κώδικας sympy και ο κώδικας της οριακής ανάλυσης στον browser.</p>
 <p><a class="ar" href="ar.html?m=scissor15_model">Το ψαλίδι του Παρ. 15.2 σε AR</a> <a class="ar" href="ar.html?m=scissor15_fbd">με τις δυνάμεις</a></p>
 <p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
 <h2 id="mech">Ψαλίδι: πόση δύναμη χρειάζεται ο κύλινδρος;</h2>
@@ -30,7 +30,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <canvas id="cm" width="720" height="360"></canvas>
 <div class="res" id="mr"></div>
 <h2 id="stab">Δυναμική ενέργεια και ευστάθεια</h2>
-<p>Η ράβδος του Παραδείγματος 15.12 με στρεπτικό ελατήριο: V(θ) = ½Kθ² + W(L/2)cosθ. Άλλαξε το K: όταν K > WL/2 η κατακόρυφη θέση γίνεται ευσταθής (πράσινη κουκκίδα σε ελάχιστο).</p>
+<p>Η ράβδος του Παραδείγματος 15.12 με στρεπτικό ελατήριο: V(θ) = ½Kθ² + W(L/2)cosθ. Άλλαξε το K: όταν K > WL/2 η κατακόρυφη θέση γίνεται ευσταθής (πράσινη κουκκίδα σε ελάχιστο)· με K = WL/2 ακριβώς η ισορροπία είναι ουδέτερη κατά το κριτήριο της V″ (πορτοκαλί κουκκίδα).</p>
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (N)</b><input id="sW" type="number" value="400"><b>L (m)</b><input id="sL" type="number" value="1.5" step="0.1"></div>
 <label>K (N·m/rad): <b id="sKv"></b></label><input type="range" id="sK" min="20" max="600" step="5" value="200">
 <canvas id="cs" width="720" height="320"></canvas>
@@ -73,6 +73,27 @@ for i in np.where(np.sign(vals[:-1]) != np.sign(vals[1:]))[0]:
           &quot;ευσταθής&quot; if g(q) &gt; 0 else &quot;ασταθής&quot;)
 </textarea>
 <button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
+<h2 id="plastic">Οριακή ανάλυση: φορτίο κατάρρευσης πλαισίου (Ενότητα 15.9)</h2>
+<p>Ο κώδικας της Ενότητας 15.9 (εμβάθυνση): οι τρεις μηχανισμοί κατάρρευσης του πλαισίου πύλης του Παραδείγματος 15.18 με δυνατά έργα, ο συντελεστής κατάρρευσης λ<sub>c</sub> και ο έλεγχος κάτω ορίου (|M| ≤ M<sub>p</sub> παντού).</p>
+<textarea id="c2" rows="22"># Οριακή ανάλυση πλαισίου πύλης (Παράδειγμα 15.18)
+Mp, L, h = 100.0, 6.0, 4.0        # kN·m, m, m
+V0, H0 = 80.0, 40.0               # φορτία αναφοράς (kN)
+# μηχανισμός: (έργο φορτίων ανά θ, έργο αρθρώσεων ανά θ)
+mech = {"δοκού":     (V0*L/2,        4*Mp),
+        "πλευρικός": (H0*h,          4*Mp),
+        "σύνθετος":  (V0*L/2 + H0*h, 6*Mp)}
+for name, (We, Wi) in mech.items():
+    print(f"{name:10s} λ = {Wi/We:.3f}")
+lam = min(Wi/We for We, Wi in mech.values())
+V, H = lam*V0, lam*H0
+# έλεγχος κάτω ορίου: στατική λύση με αρθρώσεις A, E, C, D
+MC = ME = Mp
+MB = 2*(V*L/4 - ME) - MC
+QAB = (Mp - MB)/h; QDC = (Mp + Mp)/h
+print(f"λc = {lam:.3f}, |MB| = {abs(MB):.1f} kN·m &lt;= Mp")
+print(f"ΣFx: {QAB:.1f} + {QDC:.1f} = {QAB+QDC:.1f} = H = {H:.1f} kN")
+</textarea>
+<button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
 </main>
 <script>
 const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",",");
@@ -99,8 +120,10 @@ function drawStab(){
  c.strokeStyle="#173448";c.lineWidth=1;c.beginPath();c.moveTo(60,295);c.lineTo(690,295);c.moveTo(X(0),300);c.lineTo(X(0),20);c.stroke();lab(c,"θ",695,300);lab(c,"V",X(0)+6,24);
  c.strokeStyle="#1565C0";c.lineWidth=2.5;c.beginPath();xs.forEach((t,i)=>i?c.lineTo(X(t),Y(vs[i])):c.moveTo(X(t),Y(vs[i])));c.stroke();
  const eq=[];for(let i=0;i<N;i++){if(d(xs[i])===0||d(xs[i])*d(xs[i+1])<0)eq.push(Math.abs(d(xs[i]))<1e-12?xs[i]:bis(d,xs[i],xs[i+1]));}
- const txt=eq.map(t=>{const st=d2(t)>0;c.fillStyle=st?"#2E7D32":"#C62828";c.beginPath();c.arc(X(t),Y(V(t)),6,0,7);c.fill();return `θ = ${f1(t*180/Math.PI)}°: ${st?"ευσταθής":"ασταθής"}`;});
- $("sr").innerHTML=`WL/2 = ${f1(W*L/2)} N·m · K ${K>W*L/2?"&gt;":"&lt;"} WL/2 → η κατακόρυφη θέση είναι ${K>W*L/2?"ευσταθής":"ασταθής"}<br>${txt.join(" · ")}`;}
+ const tol=1e-9*Math.max(1,K,W*L),crit=Math.abs(K-W*L/2)<=tol;
+ const txt=eq.map(t=>{const v2=d2(t),neu=Math.abs(v2)<=tol,st=v2>0;c.fillStyle=neu?"#D9831F":(st?"#2E7D32":"#C62828");c.beginPath();c.arc(X(t),Y(V(t)),6,0,7);c.fill();return `θ = ${f1(t*180/Math.PI)}°: ${neu?"ουδέτερη (V″ = 0)":(st?"ευσταθής":"ασταθής")}`;});
+ $("sr").innerHTML=(crit?`WL/2 = ${f1(W*L/2)} N·m · K = WL/2 → <b>ουδέτερη ισορροπία</b> της κατακόρυφης θέσης: V″(0) = 0, η κρίσιμη τιμή ανάμεσα στην ευσταθή και στην ασταθή (κατά την (15.11) κρίνουν οι ανώτερες παράγωγοι: V⁗(0) = WL/2 &gt; 0, άρα μόλις που κρατά)`
+  :`WL/2 = ${f1(W*L/2)} N·m · K ${K>W*L/2?"&gt;":"&lt;"} WL/2 → η κατακόρυφη θέση είναι ${K>W*L/2?"ευσταθής":"ασταθής"}`)+`<br>${txt.join(" · ")}`;}
 function drawIL(){
  const P=+$("iP").value,D=Math.max(.5,Math.min(7.5,+$("iD").value)),x=+$("ix").value,L=8,Lt=10;$("ixv").textContent=f2(x)+" m";
  const il=s=>s<=D?s*(L-D)/L:(s<=L?D*(L-s)/L:-D*(s-L)/L),MD=P*il(x);

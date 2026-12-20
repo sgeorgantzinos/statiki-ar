@@ -46,7 +46,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 import math
 
 def section(rects):
-    """rects: λίστα (x, y, b, h, s) με (x, y) την κάτω αριστερή γωνία, s=+1 ή -1 (οπή)."""
+    """rects: λίστα (x, y, b, h, s) με (x, y) την κάτω αριστερή γωνία, s=+1 ή -1 για οπή."""
     A = sum(s * b * h for x, y, b, h, s in rects)
     xc = sum(s * b * h * (x + b / 2) for x, y, b, h, s in rects) / A
     yc = sum(s * b * h * (y + h / 2) for x, y, b, h, s in rects) / A
@@ -86,7 +86,7 @@ h, b, tw, tf = 300, 150, 7.1, 10.7
 ipe = [(-b / 2, 0, b, tf, 1), (-tw / 2, tf, tw, h - 2 * tf, 1), (-b / 2, h - tf, b, tf, 1)]
 A, xc, yc, Ix, Iy, Ixy = section(ipe)
 print(f"IPE 300 χωρίς καμπύλες: A = {A/100:.1f} cm2, Ix = {Ix/1e4:.0f} cm4"
-      f" (κατάλογος 53,8 και 8356: {100*(1-Ix/8356e4):.1f} % λιγότερο)")
+      f"; κατάλογος 53,8 και 8356: {100*(1-Ix/8356e4):.1f} % λιγότερο")
 </textarea>
 <button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
 <p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
