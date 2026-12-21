@@ -32,45 +32,45 @@ a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border
 <textarea id="c1" rows="26">import numpy as np
 
 def particle(A, ends, known):
-    &quot;&quot;&quot;Ισορροπία υλικού σημείου στο A με n άγνωστες δυνάμεις κατά
+    """Ισορροπία υλικού σημείου στο A με n άγνωστες δυνάμεις κατά
     τις γραμμές A-&gt;P (P στη λίστα ends) και γνωστές δυνάμεις known.
-    Επιστρέφει τα μέτρα (θετικό = εφελκυσμός).&quot;&quot;&quot;
+    Επιστρέφει τα μέτρα: θετικό σημαίνει εφελκυσμό."""
     A = np.asarray(A, float)
     U = np.column_stack([(P - A) / np.linalg.norm(P - A)
                          for P in np.asarray(ends, float)])   # Βήμα 3
     b = -np.sum(known, axis=0)                                # Σ F = 0
     if abs(np.linalg.det(U)) &lt; 1e-9:
-        raise ValueError(&quot;det = 0: ακατάλληλη διάταξη&quot;)
+        raise ValueError("det = 0: ακατάλληλη διάταξη")
     return np.linalg.solve(U, b)                              # Βήμα 5
 
 # Παράδειγμα 3.6: σημεία σε m, βάρος σε kN
 T = particle([0, 0, 0], [[-4, -4, 7], [6, -2, 3], [-2, 6, 3]],
              [[0, 0, -3.0]])
-print(&quot;T_B, T_C, T_D =&quot;, T.round(2), &quot;kN&quot;)
+print("T_B, T_C, T_D =", T.round(2), "kN")
 
 # Παράδειγμα 3.8: τάσεις για W = 1 kN και μέγιστο βάρος
 r = particle([0, 0, 0], [[-4, 0, 3], [2, -3, 6], [2, 3, 6]],
              [[0, 0, -1.0]])
-print(&quot;T/W =&quot;, r.round(4), &quot; W_max =&quot;, round(1.5 / r.max(), 2), &quot;kN&quot;)
+print("T/W =", r.round(4), " W_max =", round(1.5 / r.max(), 2), "kN")
 </textarea>
 <button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
 <h2 id="springs">Παράδειγμα 3.9: μη γραμμική ισορροπία με brentq</h2>
 <textarea id="c2" rows="20">import numpy as np
 from scipy.optimize import brentq
 
-k, L, W = 500.0, 1.0, 5 * 9.81      # N/m, m, N (Παράδειγμα 3.9)
+k, L, W = 500.0, 1.0, 5 * 9.81      # N/m, m, N του Παραδείγματος 3.9
 
 def f(d):
-    &quot;&quot;&quot;Υπόλοιπο της ΣFy = 0 για βύθιση d (m).&quot;&quot;&quot;
+    """Υπόλοιπο της ΣFy = 0 για βύθιση d (m)."""
     Lc = np.hypot(L, d)               # μήκος κάθε ελατηρίου
     Fs = k * (Lc - L)                 # δύναμη ελατηρίου, F = k s
-    return 2 * Fs * d / Lc - W        # 2 F sinθ - W
+    return 2 * Fs * d / Lc - W        # 2 F sin(theta) - W
 
-d = brentq(f, 1e-6, 2.0)            # ρίζα ανάμεσα σε 0 και 2 m
+d = brentq(f, 1e-6, 2.0)            # [0, 2] m· και το 0 θα έκανε: f(0)=-W&lt;0
 Lc = np.hypot(L, d)
-print(f&quot;d = {d*1000:.2f} mm, F_s = {k*(Lc-L):.2f} N, &quot;
-      f&quot;θ = {np.degrees(np.arctan(d/L)):.2f}°&quot;)
-print(&quot;έλεγχος f(d) =&quot;, round(f(d), 9))
+print(f"δ = {d*1000:.2f} mm, F_s = {k*(Lc-L):.2f} N, "
+      f"θ = {np.degrees(np.arctan(d/L)):.2f}°")
+print("έλεγχος f(δ) =", round(f(d), 9))
 </textarea>
 <button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
 <p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>

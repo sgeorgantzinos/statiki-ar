@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 17: ψηφιακό συνοδευτικό</title><script src="print.js"></script>
+<style>
+body{margin:0;font:16px/1.55 system-ui,"Noto Sans",sans-serif;color:#173448;background:#F0F5F7}
+header{background:#173448;color:#fff;padding:14px 16px} h1{font-size:19px;margin:0} h2{font-size:17px;margin:22px 0 8px;color:#098A8A}
+main{max-width:760px;margin:0 auto;padding:6px 14px 40px}
+textarea{width:100%;box-sizing:border-box;font:13px/1.45 "DejaVu Sans Mono",monospace;border:1px solid #9fb6c3;border-radius:8px;padding:10px;background:#fff;color:#173448}
+button{font:600 15px system-ui;padding:10px 18px;border:0;border-radius:10px;background:#098A8A;color:#fff;margin:8px 0}
+pre{background:#fff;border-left:4px solid #098A8A;padding:10px;white-space:pre-wrap;font:13px/1.45 monospace;min-height:1.4em}
+p{color:#657982}
+.ring{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;background:#fff;padding:10px;border-radius:8px}
+.ring input{width:100%;box-sizing:border-box;font:15px system-ui;padding:6px;border:1px solid #9fb6c3;border-radius:6px}
+.ring b{color:#173448} .res{font:600 16px system-ui;color:#173448;background:#fff;border-left:4px solid #1565C0;padding:10px;margin-top:8px}
+a.ar{display:inline-block;background:#173448;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;margin:4px 0}
+canvas{width:100%;background:#fff;border-radius:8px;touch-action:none}
+input[type=range]{width:100%}
+details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary{font-weight:600;cursor:pointer;color:#2E7D32}
+.models a.ar{margin-right:4px}
+</style></head><body>
+<header><h1>Στατική · Κεφάλαιο 17: Ολοκληρωμένα προβλήματα</h1></header>
+<main>
+<p>Τρία από τα λυμένα προβλήματα του κεφαλαίου ως ζωντανοί υπολογιστές: το δικτύωμα στέγης (17.2), το τριαρθρωτό πλαίσιο με άνεμο (17.3) και η ευστάθεια του πλωτήρα με γερανό (17.15). Οι αρχικές τιμές είναι τα δεδομένα του βιβλίου, οπότε τα αποτελέσματα συμπίπτουν με τη λύση του· αλλάξτε ένα δεδομένο κάθε φορά και προβλέψτε πρώτα τι θα γίνει.</p>
+<p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
+
+<h2 id="p172">Πρόβλημα 17.2: δικτύωμα στέγης</h2>
+<p>Δικτύωμα τεσσάρων φατνωμάτων με κεκλιμένα άνω πέλματα. Το φορτίο επιφάνειας (σε οριζόντια προβολή) γίνεται κομβικά φορτία με τη λωρίδα επιρροής, όπως στο βήμα 1 της λύσης· οι δυνάμεις των ράβδων βγαίνουν από την ισορροπία όλων των κόμβων. Μπλε: εφελκυσμός (Ε), κόκκινο: θλίψη (Θ), διακεκομμένη: μηδενική ράβδος.</p>
+<div class="ring"><b>άνοιγμα L (m)</b><input id="tL" type="number" value="12" step="1"><b>ύψος h (m)</b><input id="th" type="number" value="3" step="0.5">
+<b>απόσταση s (m)</b><input id="ts" type="number" value="4" step="0.5"><b>φορτίο (kN/m²)</b><input id="tq" type="number" value="1.5" step="0.1"></div>
+<canvas id="ct" width="720" height="330"></canvas>
+<div class="res" id="tr"></div>
+
+<h2 id="p173">Πρόβλημα 17.3: τριαρθρωτό πλαίσιο με κατακόρυφο και πλευρικό φορτίο</h2>
+<p>Αρθρώσεις στις βάσεις A, B και στο μέσο C της δοκού. Η ροπή σχεδιάζεται στην εφελκυόμενη πλευρά κάθε μέλους. Μηδενίστε τον άνεμο: το πλαίσιο γίνεται συμμετρικό, με ώθηση H = qL²/(8h) και ίσες ροπές στους κόμβους.</p>
+<div class="ring"><b>q (kN/m)</b><input id="fq" type="number" value="10"><b>άνεμος στο D (kN)</b><input id="fw" type="number" value="10">
+<b>άνοιγμα L (m)</b><input id="fL" type="number" value="8"><b>ύψος h (m)</b><input id="fh" type="number" value="4"></div>
+<canvas id="cf" width="720" height="380"></canvas>
+<div class="res" id="fr"></div>
+
+<h2 id="p1715">Πρόβλημα 17.15: ευστάθεια πλωτήρα με γερανό</h2>
+<p>Βύθισμα από την άνωση, μετακεντρικό ύψος GM = KB + BM − KG με BM = I/V, κλίση από την πλευρική μετακίνηση του φορτίου (GM·tanφ = GG′) και οι γωνίες όπου αναδύεται ο πυθμένας και βρέχεται το κατάστρωμα. Σύρε το φορτίο πλάγια ή σήκωσέ το με τον γερανό. Ο τύπος της κλίσης ισχύει για μικρές γωνίες (περίπου ως 10°).</p>
+<div class="ring"><b>μήκος (m)</b><input id="pL" type="number" value="6"><b>πλάτος b (m)</b><input id="pb" type="number" value="3" step="0.5">
+<b>ύψος D (m)</b><input id="pD" type="number" value="1.5" step="0.1"><b>μάζα (t)</b><input id="pm" type="number" value="10">
+<b>KG (m)</b><input id="pKG" type="number" value="0.8" step="0.05"><b>ρ (kg/m³)</b><input id="pr" type="number" value="1025">
+<b>φορτίο (t)</b><input id="pw" type="number" value="1" step="0.5"><b>ανύψωση (m)</b><input id="pz" type="number" value="0" step="0.5"></div>
+<label>πλευρική μετακίνηση του φορτίου e: <b id="pev"></b></label><input type="range" id="pe" min="-1.5" max="1.5" step="0.1" value="1">
+<canvas id="cp" width="720" height="360"></canvas>
+<div class="res" id="prr"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2).replace(".",","),f1=v=>(Math.abs(v)<5e-2?0:v).toFixed(1).replace(".",","),f3=v=>v.toFixed(3).replace(".",",");
+function lab(cx,t,x,y,c,f){cx.fillStyle=c;cx.font=f||"14px system-ui";cx.fillText(t,x,y);}
+function arrow(cx,x1,y1,x2,y2,col,w){cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=w||2;const a=Math.atan2(y2-y1,x2-x1);
+ cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2-7*Math.cos(a),y2-7*Math.sin(a));cx.stroke();
+ cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-10*Math.cos(a-.4),y2-10*Math.sin(a-.4));cx.lineTo(x2-10*Math.cos(a+.4),y2-10*Math.sin(a+.4));cx.fill();}
+function tri(cx,x,y,roll){cx.strokeStyle="#173448";cx.fillStyle="#fff";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,y+3);cx.lineTo(x-9,y+18);cx.lineTo(x+9,y+18);cx.closePath();cx.fill();cx.stroke();
+ cx.beginPath();if(roll){cx.moveTo(x-11,y+22);cx.lineTo(x+11,y+22);}else{for(let i=-10;i<=10;i+=5){cx.moveTo(x+i,y+18);cx.lineTo(x+i-4,y+24);}}cx.stroke();}
+function solve(A,b){const n=b.length;A=A.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+  if(Math.abs(A[p][c])<1e-10)return null;[A[c],A[p]]=[A[p],A[c]];
+  for(let r=0;r<n;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k];}}
+ return A.map((r,i)=>r[n]/r[i]);}
+// ---------- 17.2 δικτύωμα στέγης (μέθοδος των κόμβων σε μορφή μητρώου) ----------
+function truss(N,M,S,L){const nm=Object.keys(N),ix=Object.fromEntries(nm.map((n,i)=>[n,i])),m2=2*nm.length;
+ const cols=M.map(([a,b])=>{const dx=N[b][0]-N[a][0],dy=N[b][1]-N[a][1],l=Math.hypot(dx,dy),c=Array(m2).fill(0);
+  c[2*ix[a]]=dx/l;c[2*ix[a]+1]=dy/l;c[2*ix[b]]=-dx/l;c[2*ix[b]+1]=-dy/l;return c;});
+ for(const [n,u] of S){const c=Array(m2).fill(0);c[2*ix[n]]=u[0];c[2*ix[n]+1]=u[1];cols.push(c);}
+ const A=Array.from({length:m2},(_,i)=>cols.map(c=>c[i])),P=Array(m2).fill(0);
+ for(const n in L){P[2*ix[n]]-=L[n][0];P[2*ix[n]+1]-=L[n][1];}
+ const x=solve(A,P);return x?{F:x.slice(0,M.length),R:x.slice(M.length)}:null;}
+function roof(){
+ const L=Math.max(1,+tL.value||12),h=Math.max(.1,+th.value||3),s=Math.max(0,+ts.value||0),q=+tq.value||0,a=L/4;
+ const N={A:[0,0],L1:[a,0],L2:[2*a,0],L3:[3*a,0],B:[L,0],U1:[a,h/2],U2:[2*a,h],U3:[3*a,h/2]};
+ const M=[["A","L1"],["L1","L2"],["L2","L3"],["L3","B"],["A","U1"],["U1","U2"],["U2","U3"],["U3","B"],["U1","L1"],["U2","L2"],["U3","L3"],["U1","L2"],["U3","L2"]];
+ const S=[["A",[1,0]],["A",[0,1]],["B",[0,1]]],w=q*s,Pi=w*a,Pe=w*a/2;
+ const Ld={A:[0,-Pe],U1:[0,-Pi],U2:[0,-Pi],U3:[0,-Pi],B:[0,-Pe]};
+ const r=truss(N,M,S,Ld),c=$("ct").getContext("2d");c.clearRect(0,0,720,330);
+ const sc=Math.min(600/L,170/h),ox=60,oy=255,X=x=>ox+sc*x,Y=y=>oy-sc*y;
+ const mx=Math.max(...r.F.map(Math.abs),1e-9);
+ M.forEach(([p,q2],k)=>{const f=r.F[k],z=Math.abs(f)<1e-6;c.strokeStyle=z?"#9aa7b0":(f>0?"#1565C0":"#C62828");c.lineWidth=z?1.5:2+5*Math.abs(f)/mx;c.setLineDash(z?[6,4]:[]);
+  c.beginPath();c.moveTo(X(N[p][0]),Y(N[p][1]));c.lineTo(X(N[q2][0]),Y(N[q2][1]));c.stroke();c.setLineDash([]);
+  if(!z){const t=f2(Math.abs(f)),tt=(p=="U1"&&q2=="L2")||(p=="U3"&&q2=="L2")?.35:.5,xm=X(N[p][0]+(N[q2][0]-N[p][0])*tt),ym=Y(N[p][1]+(N[q2][1]-N[p][1])*tt)+(N[p][1]==N[q2][1]?(N[p][1]?-6:16):4);
+   c.font="11px system-ui";const wd=c.measureText(t).width;c.fillStyle="rgba(255,255,255,.85)";c.fillRect(xm-wd/2-2,ym-10,wd+4,13);lab(c,t,xm-wd/2,ym,f>0?"#1565C0":"#C62828","11px system-ui");}});
+ for(const k in N){c.fillStyle="#fff";c.strokeStyle="#173448";c.lineWidth=1.5;c.beginPath();c.arc(X(N[k][0]),Y(N[k][1]),4,0,7);c.fill();c.stroke();
+  lab(c,k,X(N[k][0])+(k=="A"?-20:k=="B"?8:k[0]=="U"?-28:-8),Y(N[k][1])+(k[0]=="U"?-8:(k=="A"||k=="B"?4:30)),"#173448","600 12px system-ui");}
+ tri(c,X(0),Y(0)+2,false);tri(c,X(L),Y(0)+2,true);
+ for(const k in Ld){const x=X(N[k][0]),y=Y(N[k][1]);arrow(c,x,y-40,x,y-6,"#D9831F",2);lab(c,f2(-Ld[k][1]),x+4,y-30,"#D9831F","11px system-ui");}
+ const fi=(a,b)=>r.F[M.findIndex(m=>m[0]==a&&m[1]==b)],ft=v=>`${f2(v)} ${v>1e-6?"(Ε)":v<-1e-6?"(Θ)":""}`;
+ $("tr").innerHTML=`γραμμικό φορτίο w = ${f2(w)} kN/m · κομβικά ${f2(Pi)} kN (άκρα ${f2(Pe)} kN) · A<sub>y</sub> = B<sub>y</sub> = ${f2(r.R[1])} kN, A<sub>x</sub> = ${f2(r.R[0])}<br>`+
+  `AU1 = ${ft(fi("A","U1"))} · AL1 = L1L2 = ${ft(fi("A","L1"))} · U1L1 = ${ft(fi("U1","L1"))}<br>U1U2 = ${ft(fi("U1","U2"))} · U1L2 = ${ft(fi("U1","L2"))} · U2L2 = ${ft(fi("U2","L2"))} kN (μισό δικτύωμα· το άλλο μισό συμμετρικό)`;}
+["tL","th","ts","tq"].forEach(i=>$(i).oninput=roof);roof();
+// ---------- 17.3 τριαρθρωτό πλαίσιο ----------
+function frame(){
+ const q=+fq.value||0,W=+fw.value||0,L=Math.max(1,+fL.value||8),h=Math.max(.5,+fh.value||4);
+ const By=(q*L*L/2+W*h)/L,Ay=q*L-By,Bx=(q*L*L/8-By*L/2)/h,Ax=-W-Bx;
+ const Mb=x=>-Ax*h+Ay*x-q*x*x/2,MD=Ax*h,ME=-Bx*h;     // ροπές «εξωτερικής ίνας» στους κόμβους
+ const c=$("cf").getContext("2d");c.clearRect(0,0,720,380);
+ const sc=Math.min(380/L,200/h),ox=170,oy=320,X=x=>ox+sc*x,Y=y=>oy-sc*y;
+ const xs=[...Array(81)].map((_,i)=>i*L/80),mb=xs.map(Mb),mm=Math.max(1e-9,Math.abs(MD),Math.abs(ME),...mb.map(Math.abs)),k=80/mm;
+ c.fillStyle="rgba(106,27,154,.16)";c.strokeStyle="#6A1B9A";c.lineWidth=1.6;
+ // στύλος AD: εξωτερική ίνα αριστερά· EB: δεξιά· δοκός: εξωτερική ίνα πάνω (M>0 κάτω)
+ c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(0)-k*MD,Y(h));c.lineTo(X(0),Y(h));c.closePath();c.fill();c.stroke();
+ c.beginPath();c.moveTo(X(L),Y(0));c.lineTo(X(L)+k*ME,Y(h));c.lineTo(X(L),Y(h));c.closePath();c.fill();c.stroke();
+ c.beginPath();c.moveTo(X(0),Y(h));xs.forEach((x,i)=>c.lineTo(X(x),Y(h)+k*mb[i]));c.lineTo(X(L),Y(h));c.closePath();c.fill();c.stroke();
+ c.strokeStyle="#173448";c.lineWidth=5;c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(0),Y(h));c.lineTo(X(L),Y(h));c.lineTo(X(L),Y(0));c.stroke();
+ c.fillStyle="#fff";c.lineWidth=1.5;c.beginPath();c.arc(X(L/2),Y(h),5,0,7);c.fill();c.stroke();
+ tri(c,X(0),Y(0),false);tri(c,X(L),Y(0),false);
+ for(let i=0;i<=12;i++){const x=X(i*L/12);arrow(c,x,Y(h)-34,x,Y(h)-6,"#C62828",1.3);}
+ lab(c,"q = "+f2(q)+" kN/m",X(L/2)-40,Y(h)-40,"#C62828","13px system-ui");
+ if(Math.abs(W)>1e-9){W>0?arrow(c,X(0)-70,Y(h),X(0)-6,Y(h),"#C62828",2.5):arrow(c,X(0)-6,Y(h),X(0)-70,Y(h),"#C62828",2.5);lab(c,f2(Math.abs(W))+" kN",X(0)-110,Y(h)-8,"#C62828","12px system-ui");}
+ [["A",0,0,-22,4],["B",L,0,10,4],["D",0,h,-18,20],["E",L,h,8,20],["C",L/2,h,-4,22]].forEach(([n,x,y,dx,dy])=>lab(c,n,X(x)+dx,Y(y)+dy,"#173448","600 13px system-ui"));
+ lab(c,f1(Math.abs(MD)),X(0)-k*MD+(MD>0?-40:6),Y(h)+18,"#6A1B9A","600 12px system-ui");lab(c,f1(Math.abs(ME)),X(L)+k*ME+(ME>0?6:-40),Y(h)+18,"#6A1B9A","600 12px system-ui");
+ const xm=q>0?Ay/q:-1;let ext="";if(xm>0&&xm<L){const v=Mb(xm);lab(c,f2(v),X(xm)-12,Y(h)+k*v+(v>0?16:-6),"#6A1B9A","600 12px system-ui");ext=` · μέγιστη ροπή δοκού M(${f2(xm)}) = ${f2(v)} kN·m`;}
+ const side=v=>v>1e-9?"εξωτερική ίνα":v<-1e-9?"εσωτερική ίνα":"";
+ $("fr").innerHTML=`A<sub>x</sub> = ${f2(Ax)} · A<sub>y</sub> = ${f2(Ay)} · B<sub>x</sub> = ${f2(Bx)} · B<sub>y</sub> = ${f2(By)} kN (θετικά: → και ↑)<br>`+
+  `M<sub>D</sub> = ${f2(Math.abs(MD))} kN·m (${side(MD)}) · M<sub>E</sub> = ${f2(Math.abs(ME))} kN·m (${side(ME)}) · M<sub>C</sub> = ${f2(Mb(L/2))}<br>`+
+  `δοκός: M(x) = ${f2(-Ax*h)} + ${f2(Ay)}x − ${f2(q/2)}x² (θετική: εφελκυσμός κάτω)${ext}<br>N<sub>AD</sub> = ${f2(-Ay)} · N<sub>EB</sub> = ${f2(-By)} · N<sub>DE</sub> = ${f2(Bx)} kN`;}
+["fq","fw","fL","fh"].forEach(i=>$(i).oninput=frame);frame();
+// ---------- 17.15 πλωτήρας ----------
+function pont(){
+ const L=+pL.value||6,b=+pb.value||3,D=+pD.value||1.5,m=(+pm.value||10)*1000,KG0=+pKG.value||0,rho=+pr.value||1025,mw=(+pw.value||0)*1000,z=+pz.value||0,e=+pe.value;
+ pev.textContent=f2(e)+" m";
+ const V=m/rho,T=V/(L*b),KB=T/2,I=L*b**3/12,BM=I/V,KG=KG0+mw*z/m,GM=KB+BM-KG,GG=mw*e/m;
+ const sink=T>=D;let phi=null;if(GM>0&&!sink)phi=Math.atan(GG/GM);
+ const tb=2*T/b,td=2*(D-T)/b;let first,phiDeck;
+ if(T<=D/2){first=`ο πυθμένας αναδύεται στις ${f1(Math.atan(tb)*180/Math.PI)}°`;phiDeck=Math.atan(D*D/(2*b*T));}
+ else{first=`το κατάστρωμα βρέχεται πρώτο`;phiDeck=Math.atan(td);}
+ const c=$("cp").getContext("2d");c.clearRect(0,0,720,360);
+ const sc=Math.min(300/b,150/D),cx=360,wy=200,ph=phi===null?0:phi;
+ // σώμα στραμμένο κατά φ γύρω από το μέσο της ίσαλου (σημείο σε ύψος T από τον πυθμένα)
+ const P=(x,y)=>{const u=x,v=y-T;return [cx+sc*(u*Math.cos(ph)+v*Math.sin(ph)),wy-sc*(-u*Math.sin(ph)+v*Math.cos(ph))];};
+ c.fillStyle="#cfe3f3";c.fillRect(0,wy,720,160);c.strokeStyle="#1565C0";c.lineWidth=1.5;c.beginPath();c.moveTo(0,wy);c.lineTo(720,wy);c.stroke();
+ const box=[P(-b/2,0),P(b/2,0),P(b/2,D),P(-b/2,D)];c.fillStyle="rgba(217,131,35,.35)";c.strokeStyle="#173448";c.lineWidth=2;c.beginPath();box.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill();c.stroke();
+ // γερανός και φορτίο
+ const base=P(0,D),top=P(0,D+.9),tip=P(e,D+.9);c.strokeStyle="#173448";c.lineWidth=3;c.beginPath();c.moveTo(...base);c.lineTo(...top);c.lineTo(...tip);c.stroke();
+ const ld=P(e,D+.25+Math.max(0,z)*.3);c.lineWidth=1;c.beginPath();c.moveTo(...tip);c.lineTo(ld[0],ld[1]-10);c.stroke();
+ c.fillStyle="#657982";c.fillRect(ld[0]-11,ld[1]-10,22,20);lab(c,f1(mw/1000)+" t",ld[0]+14,ld[1]+4,"#173448","12px system-ui");
+ const dot=(p,col,t,dx,dy)=>{c.fillStyle=col;c.beginPath();c.arc(p[0],p[1],5,0,7);c.fill();lab(c,t,p[0]+(dx||8),p[1]+(dy||4),col,"600 13px system-ui");};
+ const G2=P(GG,KG),Mp=P(0,KB+BM),G0=P(0,KG);
+ c.setLineDash([5,4]);c.strokeStyle="#6A1B9A";c.lineWidth=1.2;c.beginPath();c.moveTo(G2[0],G2[1]+90);c.lineTo(G2[0],Math.min(G2[1],Mp[1])-30);c.stroke();c.setLineDash([]);
+ dot(G0,"#9aa7b0","G",-18,4);dot(G2,"#C62828","G′");dot(Mp,"#6A1B9A","M");dot(P(0,KB),"#1565C0","B",-18,4);
+ lab(c,"κλίση φ = "+f1(ph*180/Math.PI)+"°",16,28,"#173448","600 15px system-ui");lab(c,"ίσαλος",16,wy-8,"#1565C0","12px system-ui");
+ let s=`V = ${f3(V)} m³ · βύθισμα T = ${f3(T)} m · KB = ${f3(KB)} m · I = ${f2(I)} m⁴ · BM = I/V = ${f3(BM)} m<br>`+
+   `KG = ${f3(KG)} m${z?` (το φορτίο ανυψωμένο κατά ${f2(z)} m)`:""} · <b>GM = ${f3(GM)} m</b> ${GM>0?"&gt; 0: ευσταθής":"≤ 0: ασταθής!"}<br>`;
+ if(sink)s+=`<b style="color:#C62828">Το βύθισμα ξεπερνά το ύψος: ο πλωτήρας βυθίζεται.</b>`;
+ else{s+=`GG′ = ${f3(GG)} m · `+(phi!==null?`tanφ = GG′/GM = ${f3(GG/GM)} → <b>φ = ${f1(phi*180/Math.PI)}°</b>${Math.abs(phi)>10*Math.PI/180?' <span style="color:#C62828">(πάνω από 10°: ο τύπος μικρών γωνιών δεν αρκεί)</span>':""}`:`<span style="color:#C62828">GM ≤ 0: δεν υπάρχει ευσταθής θέση μικρής κλίσης</span>`)+
+   `<br>${first}· το κατάστρωμα βρέχεται στις <b>${f1(phiDeck*180/Math.PI)}°</b> · ελεύθερο ύψος ${f3(D-T)} m · έλεγχος: ρgT·(μήκος·πλάτος) = ${f1(rho*9.81*T*L*b/1000)} kN = mg = ${f1(m*9.81/1000)} kN`;}
+ $("prr").innerHTML=s;}
+["pL","pb","pD","pm","pKG","pr","pw","pz","pe"].forEach(i=>$(i).oninput=pont);pont();
+</script></body></html>

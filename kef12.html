@@ -86,12 +86,12 @@ print(f&quot;Περιβάλλουσα: M(2) = {Menv[40]:.1f}, M(5) = {Menv[100]:
 <button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
 <p>Συμβολική λύση με sympy (Παράδειγμα 12.9, τα έξι βήματα):</p>
 <textarea id="c2" rows="30">import sympy as sp
-x, Ay, By, Q, M = sp.symbols(&quot;x A_y B_y Q M&quot;)
+x, Ay, By, Q, M = sp.symbols("x A_y B_y Q M")
 
 # Βήμα 1: αντιδράσεις
 R = sp.solve([Ay + By - 32 - 10,              # ΣFy = 0
               4*By - 32*2 - 10*6], [Ay, By])  # ΣM_A = 0
-print(&quot;Αντιδράσεις:&quot;, R)
+print("Αντιδράσεις:", R)
 A, B = R[Ay], R[By]
 
 # Βήματα 2-4: τομή σε θέση x, ισορροπία του αριστερού μέρους
@@ -99,29 +99,26 @@ AB = sp.solve([A - 8*x - Q,                        # ΣFy = 0
                M - A*x + 8*x*x/2], [Q, M])         # ΣM στην τομή = 0
 BC = sp.solve([A - 32 + B - Q,
                M - A*x + 32*(x - 2) - B*(x - 4)], [Q, M])
-print(&quot;AB, 0≤x≤4:  Q =&quot;, AB[Q], &quot;  M =&quot;, sp.expand(AB[M]))
-print(&quot;BC, 4≤x≤6:  Q =&quot;, BC[Q], &quot;  M =&quot;, sp.expand(BC[M]))
+print("AB, 0 &lt;= x &lt;= 4:  Q =", AB[Q], "  M =", sp.expand(AB[M]))
+print("BC, 4 &lt;= x &lt;= 6:  Q =", BC[Q], "  M =", sp.expand(BC[M]))
 
 # Βήμα 5: ακρότατο όπου dM/dx = 0, τιμές στα άκρα
 xm = sp.solve(sp.diff(AB[M], x), x)[0]
-print(&quot;x =&quot;, xm, &quot; Mmax =&quot;, AB[M].subs(x, xm), &quot; MB =&quot;, AB[M].subs(x, 4))
+print("x =", xm, " Mmax =", AB[M].subs(x, xm), " MB =", AB[M].subs(x, 4))
 
 # Βήμα 6: έλεγχος (πρέπει να τυπωθούν μηδενικά)
-print(&quot;dM/dx-Q:&quot;, sp.simplify(sp.diff(AB[M], x) - AB[Q]),
-      sp.simplify(sp.diff(BC[M], x) - BC[Q]), &quot; M(6):&quot;, BC[M].subs(x, 6))
+print("dM/dx-Q:", sp.simplify(sp.diff(AB[M], x) - AB[Q]),
+      sp.simplify(sp.diff(BC[M], x) - BC[Q]), " M(6):", BC[M].subs(x, 6))
 
 # Χάραξη: Q και M από τις συναρτήσεις (θετική ροπή κάτω)
-import numpy as np
-import matplotlib
-matplotlib.use(&#x27;Agg&#x27;)
-import matplotlib.pyplot as plt
+import numpy as np, matplotlib.pyplot as plt
 fig, (a1, a2) = plt.subplots(2, 1, sharex=True)
 for rng, F in (((0, 4), AB), ((4, 6), BC)):
     xs = np.linspace(*rng, 50)
-    a1.plot(xs, sp.lambdify(x, F[Q])(xs) + 0*xs, &quot;b&quot;)
-    a2.plot(xs, sp.lambdify(x, F[M])(xs) + 0*xs, &quot;m&quot;)
-a2.invert_yaxis(); a1.set_ylabel(&quot;Q [kN]&quot;); a2.set_ylabel(&quot;M [kNm]&quot;)
-print(&quot;ok: η χάραξη γίνεται στον υπολογιστή σου με fig.savefig&quot;)
+    a1.plot(xs, sp.lambdify(x, F[Q])(xs) + 0*xs, "b")
+    a2.plot(xs, sp.lambdify(x, F[M])(xs) + 0*xs, "m")
+a2.invert_yaxis(); a1.set_ylabel("Q [kN]"); a2.set_ylabel("M [kNm]")
+fig.savefig("nqm.png")
 </textarea>
 <button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
 <h3 id="statiki">Έλεγχος με τη βιβλιοθήκη του βιβλίου (statiki.py)</h3>
@@ -198,7 +195,7 @@ function beamDraw(){const c=beamCfg,P=+bP.value||0,a=+ba.value*c.L;bav.textConte
   xb.fillStyle=col+"2e";xb.strokeStyle=col;xb.lineWidth=1.6;xb.beginPath();xb.moveTo(Xp(0),y0);X.forEach((x,i)=>xb.lineTo(Xp(x),y0+vals[i]*sc));xb.lineTo(Xp(c.L),y0);xb.closePath();xb.fill();xb.stroke();
   lab(xb,name,6,y0-hh+4,col,"600 13px system-ui");
   let im=0,in_=0;vals.forEach((v,i)=>{if(v>vals[im])im=i;if(v<vals[in_])in_=i;});
-  [im,in_].forEach(i=>{if(Math.abs(vals[i])>1e-6){const lo=vals[i]*sc>0,inQ=name==="Q"&&lo;lab(xb,f2(vals[i]),inQ?Math.max(4,Xp(X[i])-58):Math.min(660,Xp(X[i])+4),y0+vals[i]*sc+(inQ?-6:(lo?14:-4)),col,"12px system-ui");}});
+  [im,in_].forEach(i=>{if(Math.abs(vals[i])>1e-6){const lo=vals[i]*sc>0,inQ=name==="Q"&&lo;lab(xb,f2(vals[i]),inQ?Math.max(4,Xp(X[i])-58):Math.min(660,Xp(X[i])+4),y0+vals[i]*sc+(inQ?-20:(lo?14:-4)),col,"12px system-ui");}});
   return[vals[im],X[im],vals[in_],X[in_]];};
  plot(1,235,55,"#1565C0","Q");const m=plot(2,375,75,"#6A1B9A","M",true);
  br.innerHTML=`A<sub>x</sub> = ${f2(r.Ax)} · A<sub>y</sub> = ${f2(r.Ay)} · B<sub>y</sub> = ${f2(r.By)} kN<br>`+(m[0]>5e-3?`M<sup>+</sup><sub>max</sub> = ${f2(m[0])} kN·m στο x = ${f2(m[1])} m`:"")+(m[0]>5e-3&&m[2]<-5e-3?" · ":"")+(m[2]<-5e-3?`M<sup>−</sup><sub>max</sub> = ${f2(m[2])} kN·m στο x = ${f2(m[3])} m`:"");
@@ -228,7 +225,10 @@ function frameDraw(){const q=+fq.value||0,H=+fH.value||0,L=Math.max(1,+fL.value|
  const MB=H*h;lab(xf,"M = "+f2(MB),P(0,h)[0]-95,P(0,h)[1]+40,"#6A1B9A","600 13px system-ui");
  let txt=`A<sub>x</sub> = ${f2(Ax)} · A<sub>y</sub> = ${f2(Ay)} · Δ<sub>y</sub> = ${f2(Dy)} kN<br>M<sub>B</sub> = ${f2(MB)} kN·m (${MB>=0?"εσωτερική":"εξωτερική"} ίνα, ίδια τιμή στον στύλο και στη δοκό)`;
  if(xm!==null&&xm>0&&xm<L)txt+=`<br>στη δοκό Q = 0 στο x = ${f2(xm)} m: M = ${f2(Mb(xm))} kN·m`;
- txt+=`<br>στύλος ΓΔ: N = ${f2(-Dy)} kN, M = 0`;fr.innerHTML=txt;}
+ txt+=`<br>στύλος ΓΔ: N = ${f2(-Dy)} kN, M = 0`;
+ if(Dy<-1e-9){const Hc=-q*L*L/(2*h);txt+=`<br><b style="color:#C62828">Προσοχή: Δ<sub>y</sub> &lt; 0. Η κύλιση Δ θα έπρεπε να τραβά το πλαίσιο προς τα κάτω (εφελκυσμός), κάτι που μια απλή κύλιση δεν κάνει: χωρίς αγκύρωση το Δ ανασηκώνεται. Συμβαίνει για H &lt; −qL²/(2h) = ${f2(Hc)} kN.</b>`;
+  const d=P(L,0);xf.strokeStyle="#C62828";xf.lineWidth=2.5;xf.beginPath();xf.arc(d[0],d[1]+10,18,0,7);xf.stroke();lab(xf,"Δ τραβά!",d[0]+22,d[1]+30,"#C62828","600 13px system-ui");}
+ fr.innerHTML=txt;}
 ["fq","fH","fL","fh"].forEach(i=>document.getElementById(i).oninput=frameDraw);frameDraw();
 // ------------------------------------------------ περιβάλλουσα
 const ce=document.getElementById("ce"),xe=ce.getContext("2d");let ENV=null,envKey="";

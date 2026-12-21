@@ -1,7 +1,7 @@
 import numpy as np
 import sympy as sp
 
-# Παράδειγμα 2.14: σημεία σε m, βάρος σε kN
+# Παράδειγμα 2.18: σημεία σε m, βάρος σε kN
 A, B, C = np.array([2, 3, 6.]), np.array([-6, 3, 6.]), np.array([3, -2, 6.])
 W = 6.0
 u = lambda r: r / np.linalg.norm(r)

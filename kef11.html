@@ -30,7 +30,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <canvas id="ca" width="720" height="400"></canvas>
 <div class="res" id="ar"></div>
 <h2 id="gerber">Δοκός Gerber: μετακίνησε την άρθρωση</h2>
-<p>Η δοκός του Παραδείγματος 11.7: άρθρωση A, κυλίσεις B (6 m) και C (12 m), 20 kN στα 3 m και 6 kN/m από τα 8 ως τα 12 m. Σύρε την εσωτερική άρθρωση G.</p>
+<p>Η δοκός του Παραδείγματος 11.7: άρθρωση A, κυλίσεις B (6 m) και C (12 m), 20 kN στα 3 m και 6 kN/m από τα 8 ως τα 12 m. Σύρε την εσωτερική άρθρωση G. Η σταθερή άρθρωση της στήριξης μένει πάντα στο κύριο μέρος: όσο το G είναι στο άνοιγμα BC, άρθρωση είναι το A (όπως στο βιβλίο)· όταν το G περάσει στο άνοιγμα AB, άρθρωση γίνεται το B και κύλιση το A, ώστε ο φορέας να μένει ισοστατικός (μία άρθρωση και δύο κυλίσεις).</p>
 <label>θέση άρθρωσης G: <b id="gv"></b></label><input type="range" id="gx" min="0.5" max="11.5" step="0.5" value="8">
 <canvas id="cg" width="720" height="300"></canvas>
 <div class="res" id="gr"></div>
@@ -131,7 +131,7 @@ function ger(){const g=+gx.value;gv.textContent=f2(g)+" m";
  const segs=[[0,g],[g,12]],prim=[];
  if(r){segs.forEach(([a,b],i)=>{const ns=sup.filter(([n,x])=>(x>=a-1e-9&&x<=b+1e-9)&&!(Math.abs(x-g)<1e-9&&i==0)).length;prim.push(ns>=2);});}
  segs.forEach(([a,b],i)=>{xg.fillStyle=r?(prim[i]?"#DCE8EF":"#FCE9D2"):"#f6d3d3";xg.strokeStyle="#173448";xg.lineWidth=1.2;xg.fillRect(X(a),oy-6,s*(b-a),12);xg.strokeRect(X(a),oy-6,s*(b-a),12);});
- tri(xg,X(0),oy+6,false);tri(xg,X(6),oy+6,true);tri(xg,X(12),oy+6,true);hinge(xg,X(g),oy);
+ const pinB=g<=6+1e-9;tri(xg,X(0),oy+6,pinB);tri(xg,X(6),oy+6,!pinB);tri(xg,X(12),oy+6,true);hinge(xg,X(g),oy);
  sup.forEach(([n,x])=>lab(xg,n,X(x)-5,oy+44,"#173448","600 13px system-ui"));lab(xg,"G",X(g)+8,oy+24,"#173448","600 13px system-ui");
  arrowV(xg,X(3),oy-8,44,"#C62828");lab(xg,"20 kN",X(3)+6,oy-40,"#C62828","12px system-ui");
  for(let i=0;i<=8;i++)arrowV(xg,X(8+i*.5),oy-8,26,"#C62828");lab(xg,"6 kN/m",X(9.3),oy-40,"#C62828","12px system-ui");
@@ -141,7 +141,7 @@ function ger(){const g=+gx.value;gv.textContent=f2(g)+" m";
   else{xg.moveTo(X(x),y0);xg.lineTo(X(x),y0+L-6);xg.stroke();xg.beginPath();xg.moveTo(X(x),y0+L);xg.lineTo(X(x)-4,y0+L-8);xg.lineTo(X(x)+4,y0+L-8);xg.fill();}}
   lab(xg,f2(v)+" kN",X(x)+(X(x)>620?-62:6),y0+30,"#1565C0","12px system-ui");});
  const pr=prim.map((p,i)=>p?(i?"GC":"AG"):null).filter(Boolean).join(", "),su=prim.map((p,i)=>!p?(i?"GC":"AG"):null).filter(Boolean).join(", ");
- gr.innerHTML=`A<sub>y</sub> = ${f2(r[0])} · B<sub>y</sub> = ${f2(r[1])} · C<sub>y</sub> = ${f2(r[2])} kN · δύναμη άρθρωσης G = ${f2(Math.abs(r[3]))} kN<br>κύριο μέρος (μπλε): ${pr||"—"} · αναρτημένο (πορτοκαλί): ${su||"—"}`;}
+ gr.innerHTML=`Στηρίξεις: ${pinB?"κύλιση A, άρθρωση B, κύλιση C":"άρθρωση A, κυλίσεις B και C"}<br>A<sub>y</sub> = ${f2(r[0])} · B<sub>y</sub> = ${f2(r[1])} · C<sub>y</sub> = ${f2(r[2])} kN · δύναμη άρθρωσης G = ${f2(Math.abs(r[3]))} kN<br>κύριο μέρος (μπλε): ${pr||"—"} · αναρτημένο (πορτοκαλί): ${su||"—"}`;}
 gx.oninput=ger;ger();
 </script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>

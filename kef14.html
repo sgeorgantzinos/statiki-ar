@@ -31,12 +31,12 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <canvas id="cs" width="720" height="360"></canvas>
 <div class="res" id="sr"></div>
 <h2 id="incl">Κεκλιμένο επίπεδο και κώνος τριβής</h2>
-<p>Το σώμα του Παραδείγματος 14.5 με οριζόντια P. Άλλαξε την κλίση και τον συντελεστή: η πορτοκαλί περιοχή είναι ο κώνος τριβής. Όσο η συνισταμένη R μένει μέσα του, το σώμα ισορροπεί.</p>
+<p>Το σώμα του Παραδείγματος 14.5 με οριζόντια P. Άλλαξε την κλίση και τον συντελεστή: η πορτοκαλί περιοχή είναι ο κώνος τριβής, με ημιγωνία φ<sub>s</sub> = arctan μ<sub>s</sub>. Όσο η συνισταμένη R μένει μέσα του, το σώμα ισορροπεί.</p>
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>W (N)</b><input id="iW" type="number" value="200"><b>μ<sub>s</sub></b><input id="im" type="number" value="0.25" step="0.05"><b>θ (°)</b><input id="it" type="number" value="25"><b>P (N)</b><input id="iP" type="number" value="100"></div>
 <canvas id="ci" width="720" height="330"></canvas>
 <div class="res" id="ir"></div>
 <h2 id="belt">Σχοινί σε δέστρα</h2>
-<p>Παράδειγμα 14.10: T<sub>2</sub> = T<sub>1</sub> e<sup>μβ</sup>. Πρόσθεσε στροφές και δες πόσο μικρή γίνεται η δύναμη που κρατά το πλοίο.</p>
+<p>Παράδειγμα 14.10: T<sub>2</sub> = T<sub>1</sub> e<sup>μ<sub>s</sub>β</sup>. Πρόσθεσε στροφές και δες πόσο μικρή γίνεται η δύναμη που κρατά το πλοίο.</p>
 <div class="ring" style="grid-template-columns:auto 1fr auto 1fr"><b>T<sub>2</sub> (N)</b><input id="bT" type="number" value="2000"><b>μ<sub>s</sub></b><input id="bm" type="number" value="0.3" step="0.05"></div>
 <label>στροφές: <b id="bnv"></b></label><input type="range" id="bn" min="0.25" max="4" step="0.25" value="1.5">
 <canvas id="cbl" width="720" height="260"></canvas>
@@ -50,7 +50,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <details open><summary>Θέμα 14.Θ1 · δύο σώματα και σχοινί υπό γωνία</summary>
 <p>1. ΔΕΣ: το B κινείται δεξιά· η τριβή στο A είναι προς τα δεξιά, στο B προς τα αριστερά, όπως και η τριβή του δαπέδου.<br>2. Σώμα A: 0,3N<sub>A</sub> = T cos30°, N<sub>A</sub> + T sin30° = 300 → N<sub>A</sub> = 255,7 N, T = 88,6 N.<br>3. Σώμα B: N<sub>B</sub> = 755,7 N, F<sub>B</sub> = 151,1 N → P = 76,7 + 151,1 = 227,9 N.<br>4. Με οριζόντιο σχοινί θα χρειαζόταν 250 N: η γωνία σηκώνει λίγο το A.</p></details>
 <details open><summary>Θέμα 14.Θ2 · πέδη ταινίας</summary>
-<p>1. T<sub>1</sub> = T<sub>2</sub> e<sup>μβ</sup>, (T<sub>1</sub> − T<sub>2</sub>) r = M.<br>2. e<sup>0,35·4,712</sup> = 5,204 → T<sub>2</sub> = 285,5 N, T<sub>1</sub> = 1485,5 N.<br>3. Μοχλός: P · 0,8 = T<sub>2</sub> · 0,12 → P = 42,8 N.<br>4. Με αντίθετη φορά ροπής το σφιχτό άκρο πάει στον μοχλό: P = 222,8 N, πέντε φορές περισσότερο.</p></details>
+<p>1. T<sub>2</sub> = T<sub>1</sub> e<sup>μ<sub>s</sub>β</sup> (σφιχτό άκρο T<sub>2</sub>), (T<sub>2</sub> − T<sub>1</sub>) r = M.<br>2. e<sup>0,35·4,712</sup> = 5,204 → T<sub>1</sub> = 285,5 N, T<sub>2</sub> = 1485,5 N.<br>3. Μοχλός: P · 0,8 = T<sub>1</sub> · 0,12 → P = 42,8 N.<br>4. Με αντίθετη φορά ροπής το σφιχτό άκρο πάει στον μοχλό: P = 222,8 N, πέντε φορές περισσότερο.</p></details>
 <h2 id="code">Ο κώδικας του κεφαλαίου</h2>
 <p>Όλες οι δυνατές κινήσεις του Παραδείγματος 14.17, και οι υπολογισμοί κοχλία και δέστρας:</p>
 <textarea id="c1" rows="30"># Κεφ. 14: τριβή — έλεγχος όλων των πιθανών κινήσεων και επιλογή της πρώτης που συμβαίνει
@@ -98,7 +98,7 @@ function drawSlide(){
  c.setLineDash([5,4]);c.strokeStyle="#657982";c.beginPath();c.moveTo(X(0)-40,Y(hcr));c.lineTo(X(b)+40,Y(hcr));c.stroke();c.setLineDash([]);lab(c,"κρίσιμο ύψος "+f2(hcr)+" m",X(b)+44,Y(hcr)+4,"#657982");
  arrow(c,X(0)-60,Y(h),X(0),Y(h),"#C62828",2.5);lab(c,"P = "+f1(P)+" N",X(0)-130,Y(h)-8,"#C62828","bold 13px system-ui");
  c.fillStyle="#1565C0";c.beginPath();c.arc(X(Math.min(x,b)),Y(0),6,0,7);c.fill();arrow(c,X(Math.min(x,b)),Y(0)+40,X(Math.min(x,b)),Y(0)+3,"#1565C0",2);
- $("sr").innerHTML=`ολίσθηση: P = μW = ${f1(Ps)} N · ανατροπή: P = Wb/(2h) = ${f1(Pt)} N<br><b>${tip?"Ανατρέπεται":"Ολισθαίνει"}</b> για P = ${f1(P)} N`+(tip?"":` · η N απέχει x = ${f2(x)} m από την πίσω ακμή`);}
+ $("sr").innerHTML=`ολίσθηση: P = μ<sub>s</sub>W = ${f1(Ps)} N · ανατροπή: P = Wb/(2h) = ${f1(Pt)} N<br><b>${tip?"Ανατρέπεται":"Ολισθαίνει"}</b> για P = ${f1(P)} N`+(tip?"":` · η N απέχει x = ${f2(x)} m από την πίσω ακμή`);}
 function drawIncl(){
  const W=+$("iW").value,mu=+$("im").value,th=+$("it").value*Math.PI/180,P=+$("iP").value,phi=Math.atan(mu);
  const Fpar=W*Math.sin(th)-P*Math.cos(th),N=W*Math.cos(th)+P*Math.sin(th),F=Fpar,ok=Math.abs(F)<=mu*N+1e-9;
@@ -107,9 +107,10 @@ function drawIncl(){
  c.fillStyle="#F0F5F7";c.strokeStyle="#173448";c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+L,oy);c.lineTo(ox+L,oy-L*Math.tan(th));c.closePath();c.fill();c.stroke();
  const bx=ox+300,by=oy-300*Math.tan(th);c.save();c.translate(bx,by);c.rotate(-th);c.fillStyle="#DCE8EF";c.fillRect(-35,-50,70,50);c.strokeRect(-35,-50,70,50);
  c.fillStyle="rgba(217,131,35,.25)";c.beginPath();c.moveTo(0,0);c.lineTo(-160*Math.sin(phi),-160*Math.cos(phi));c.lineTo(160*Math.sin(phi),-160*Math.cos(phi));c.fill();
+ c.strokeStyle="#D9831F";c.lineWidth=1.5;c.beginPath();c.arc(0,0,70,-Math.PI/2,-Math.PI/2+phi);c.stroke();lab(c,"φs",20*Math.sin(phi/2)+8,-78,"#B86A10","bold 13px system-ui");
  const ang=Math.atan2(F,N),Rl=150;arrow(c,0,0,Rl*Math.sin(ang),-Rl*Math.cos(ang),ok?"#1565C0":"#C62828",3);c.restore();
  arrow(c,bx-140,by-25,bx-40,by-25,"#C62828",2.5);lab(c,"P",bx-150,by-30,"#C62828","bold 14px system-ui");
- $("ir").innerHTML=`N = ${f1(N)} N · απαιτούμενη τριβή F = ${f1(Math.abs(F))} N ${F>=0?"(προς τα πάνω της κλίσης)":"(προς τα κάτω)"} · μ<sub>s</sub>N = ${f1(mu*N)} N<br><b>${ok?"Ισορροπεί":"Δεν ισορροπεί: "+(F>0?"ολισθαίνει προς τα κάτω":"ανεβαίνει")}</b> · περιοχή ισορροπίας: ${f1(Math.max(Pmin,0))} ≤ P ≤ ${isFinite(Pmax)?f1(Pmax):"∞"} N`;}
+ $("ir").innerHTML=`N = ${f1(N)} N · απαιτούμενη τριβή F = ${f1(Math.abs(F))} N ${F>=0?"(προς τα πάνω της κλίσης)":"(προς τα κάτω)"} · μ<sub>s</sub>N = ${f1(mu*N)} N<br><b>${ok?"Ισορροπεί":"Δεν ισορροπεί: "+(F>0?"ολισθαίνει προς τα κάτω":"ανεβαίνει")}</b> · φ<sub>s</sub> = ${(phi*180/Math.PI).toFixed(2).replace(".",",")}° · περιοχή ισορροπίας W·tan(θ − φ<sub>s</sub>) ≤ P ≤ W·tan(θ + φ<sub>s</sub>): ${f1(Math.max(Pmin,0))} ≤ P ≤ ${isFinite(Pmax)?f1(Pmax):"∞"} N`;}
 function drawBelt(){
  const T2=+$("bT").value,mu=+$("bm").value,n=+$("bn").value,b=2*Math.PI*n,k=Math.exp(mu*b),T1=T2/k;$("bnv").textContent=String(n).replace(".",",")+" (β = "+f2(b)+" rad)";
  // δέστρα σε κάτοψη: το σχοινί τυλίγεται n στροφές (σπείρα για να ξεχωρίζουν οι στροφές)
@@ -124,7 +125,7 @@ function drawBelt(){
  arrow(c,E[0]+ux*L1,E[1]+uy*L1,E[0]+ux*(L1+60),E[1]+uy*(L1+60),"#1565C0",3);
  lab(c,"T₁ = "+f1(T1)+" N",E[0]+ux*(L1+60)+(ux<-.3?-120:8),E[1]+uy*(L1+60)+(uy>.3?20:-10),"#1565C0","bold 14px system-ui");
  lab(c,"β = 2π·"+String(n).replace(".",",")+" = "+f2(b)+" rad",cx-R-150,cy-R+6,"#173448","13px system-ui");
- $("br").innerHTML=`e<sup>μβ</sup> = ${f2(k)} · <b>T<sub>1</sub> = ${f1(T1)} N</b> για T<sub>2</sub> = ${f1(T2)} N · η ακτίνα της δέστρας δεν παίζει ρόλο`;}
+ $("br").innerHTML=`e<sup>μ<sub>s</sub>β</sup> = ${f2(k)} · <b>T<sub>1</sub> = ${f1(T1)} N</b> για T<sub>2</sub> = ${f1(T2)} N · η ακτίνα της δέστρας δεν παίζει ρόλο`;}
 function drawScrew(){
  const W=+$("kW").value*1000,r=+$("kr").value/1000,mu=+$("km").value,arm=+$("ka").value/1000,l=+$("kl").value/1000;$("klv").textContent=f1(l*1000)+" mm";
  const th=Math.atan(l/(2*Math.PI*r)),phi=Math.atan(mu),Mu=W*r*Math.tan(th+phi),Md=W*r*Math.tan(phi-th),eta=Math.tan(th)/Math.tan(th+phi),d=x=>(x*180/Math.PI).toFixed(2).replace(".",",");

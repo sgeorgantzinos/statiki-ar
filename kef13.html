@@ -45,12 +45,12 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <div class="res" id="cr"></div>
 <h2 id="exam">Θέματα εξετάσεων: η λύση βήμα βήμα</h2>
 <details open><summary>Θέμα 13.Θ1 · καλώδιο με τρία φορτία</summary>
-<p>1. Χορδή AB: A(0, 0), B(16, −2)· φορτία 12, 16, 12 kN στα x = 4, 8, 12 m.<br>2. Δοκός αναφοράς: A<sub>y</sub><sup>0</sup> = 20 kN, M<sub>0</sub>(8) = 20·8 − 12·4 = 112 kN·m.<br>3. Το σημείο (8, −4,5) απέχει d = 4,5 − 1 = 3,5 m κάτω από τη χορδή: H = 112/3,5 = 32 kN.<br>4. Σχήμα: y = −3, −4,5, −4 m στα x = 4, 8, 12.<br>5. Δυνάμεις τμημάτων: 40, 34,18, 32,25, 35,78 kN· μέγιστη 40 kN στο A. Μήκος καλωδίου 17,775 m.<br>6. Έλεγχος: ισορροπία κόμβων και ΣF<sub>y</sub> = 40 kN.</p>
+<p>1. Χορδή AB: A(0, 0), B(16, −2)· φορτία 12, 16, 12 kN στα x = 4, 8, 12 m.<br>2. Δοκός αναφοράς: A<sub>y</sub><sup>0</sup> = 20 kN, M<sub>0</sub>(8) = 20·8 − 12·4 = 112 kN·m.<br>3. Το σημείο (8, −4,5) απέχει d = 4,5 − 1 = 3,5 m κάτω από τη χορδή: H = 112/3,5 = 32 kN.<br>4. Σχήμα: y = −3, −4,5, −4 m στα x = 4, 8, 12.<br>5. Δυνάμεις τμημάτων: 40,0, 34,2, 32,2, 35,8 kN· μέγιστη 40 kN στο A. Μήκος καλωδίου 17,78 m.<br>6. Έλεγχος: ισορροπία κόμβων και ΣF<sub>y</sub> = 40 kN.</p>
 <button onclick="setPoly(12,4,16,8,0,0)">Δοκίμασε παρόμοια διάταξη στο ζωντανό καλώδιο</button></details>
 <details open><summary>Θέμα 13.Θ2 · πεζογέφυρα με στηρίξεις σε διαφορετικό ύψος</summary>
-<p>1. L = 50 m, h<sub>A</sub> = 6 m, h<sub>B</sub> = 13,5 m, w = 3 kN/m.<br>2. Θέση χαμηλότερου σημείου: a/b = √(6/13,5) = 2/3, άρα a = 20 m, b = 30 m.<br>3. H = w a²/(2h<sub>A</sub>) = 3·400/12 = 100 kN.<br>4. T<sub>A</sub> = √(100² + 60²) = 116,6 kN, T<sub>B</sub> = √(100² + 90²) = 134,5 kN.<br>5. Πύργος B: οριζόντια διαφορά από την αγκύρωση H<sub>s</sub> = 4,87 kN, κατακόρυφη θλίψη V<sub>s</sub> = 185,13 kN.</p></details>
+<p>1. L = 50 m, h<sub>A</sub> = 6 m, h<sub>B</sub> = 13,5 m, w = 3 kN/m.<br>2. Θέση χαμηλότερου σημείου: a/b = √(6/13,5) = 2/3, άρα a = 20 m, b = 30 m.<br>3. H = w a²/(2h<sub>A</sub>) = 3·400/12 = 100 kN.<br>4. T<sub>A</sub> = √(100² + 60²) = 116,6 kN, T<sub>B</sub> = √(100² + 90²) = 134,5 kN.<br>5. Πύργος B: οριζόντια διαφορά από την αγκύρωση H<sub>s</sub> = 4,9 kN, κατακόρυφη θλίψη V<sub>s</sub> = 185,1 kN.</p></details>
 <h2 id="code">Ο κώδικας του κεφαλαίου</h2>
-<p>Πολυγωνικό καλώδιο, αλυσοειδής με δοσμένο μήκος και άνισες στηρίξεις (Παραδείγματα 13.1, 13.6, 13.7):</p>
+<p>Πολυγωνικό καλώδιο, αλυσοειδής με δοσμένο μήκος και άνισες στηρίξεις (Παραδείγματα 13.1, 13.6, 13.10):</p>
 <textarea id="c1" rows="36"># Κεφ. 13: καλώδια — πολυγωνικό με το θεώρημα του καλωδίου και αλυσοειδής με διχοτόμηση
 from math import cosh, sinh, asinh, sqrt
 
@@ -70,23 +70,23 @@ H = M0(3) / 2.0                                  # το Γ είναι 2 m κάτ
 ys = [0] + [-M0(x) / H for x, _ in loads] + [0]
 xs = [0] + [x for x, _ in loads] + [L]
 T = [H * sqrt(1 + ((ys[i+1] - ys[i]) / (xs[i+1] - xs[i]))**2) for i in range(3)]
-print(f&quot;H = {H:.2f} kN, y = {[round(y, 3) for y in ys]}, T = {[round(t, 2) for t in T]}&quot;)
+print(f"H = {H:.2f} kN, y = {[round(y, 3) for y in ys]}, T = {[round(t, 2) for t in T]}")
 
 # 2. Αλυσοειδής με δοσμένο μήκος (Παράδειγμα 13.6): 2c sinh(L/2c) = s
 Lc, s, w0 = 16.0, 20.0, 50.0
 c = bisect(lambda c: 2 * c * sinh(Lc / (2 * c)) - s, Lc / 600, 1e4)
 h = c * (cosh(Lc / (2 * c)) - 1)
-print(f&quot;c = {c:.3f} m, H = {w0 * c:.1f} N, h = {h:.3f} m, Tmax = {w0 * (c + h):.1f} N&quot;)
+print(f"c = {c:.3f} m, H = {w0 * c:.1f} N, h = {h:.3f} m, Tmax = {w0 * (c + h):.1f} N")
 
-# 3. Άνισες στηρίξεις και δοσμένο μήκος (Παράδειγμα 13.7)
+# 3. Άνισες στηρίξεις και δοσμένο μήκος (Παράδειγμα 13.10)
 L3, dy, s3, w3 = 80.0, 15.0, 90.0, 25.0
 def shape(c):                                    # x0: θέση του χαμηλότερου σημείου
     x0 = L3 / 2 - c * asinh(dy / (2 * c * sinh(L3 / (2 * c))))
     return x0, c * (sinh((L3 - x0) / c) + sinh(x0 / c))   # μήκος
 c3 = bisect(lambda c: shape(c)[1] - s3, L3 / 600, 1e4)
 x0 = shape(c3)[0]; yA = c3 * (cosh(x0 / c3) - 1)        # βέλος κάτω από την A
-print(f&quot;H = {w3 * c3:.1f} N, x0 = {x0:.2f} m, hA = {yA:.2f} m, &quot;
-      f&quot;TA = {w3 * (c3 + yA):.1f} N, TB = {w3 * (c3 + yA + dy):.1f} N&quot;)
+print(f"H = {w3 * c3:.1f} N, x0 = {x0:.2f} m, hA = {yA:.2f} m, "
+      f"TA = {w3 * (c3 + yA):.1f} N, TB = {w3 * (c3 + yA + dy):.1f} N")
 </textarea>
 <button onclick="run('c1','o1')">Τρέξε</button><pre id="o1"></pre>
 </main>

@@ -66,7 +66,6 @@ z = np.where(np.diff(np.sign(M)))[0]
 print("M = 0 για θ ≈", np.degrees(th[z]).round(1))
 plt.plot(np.degrees(th), M); plt.xlabel("θ (°)"); plt.ylabel("M_O (N.m)")
 plt.grid(); plt.savefig("ch4_sweep.png", dpi=150)
-print("το διάγραμμα M(θ) σχεδιάζεται και πάνω, στο #varignon")
 </textarea>
 <button onclick="run('c2','o2')">Τρέξε</button><pre id="o2"></pre>
 <p><a class="ar" href="ar.html?m=pole4_model">Ο ιστός του Παραδείγματος 4.4 σε AR</a> <a class="ar" href="ar.html?m=pole4_fbd">F και M<sub>O</sub> σε AR</a></p>
