@@ -25,7 +25,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <p><a href="./">Μοντέλα 3Δ και AR των άλλων κεφαλαίων</a></p>
 <h2 id="live">Ζωντανή δοκός: διαγράμματα Q και M</h2>
 <p>Διάλεξε παράδειγμα του βιβλίου. Πρόσθεσε ένα κινητό φορτίο P και σύρε το πάνω στη δοκό: τα διαγράμματα και η μέγιστη ροπή αλλάζουν αμέσως. Η θετική ροπή σχεδιάζεται κάτω (πλευρά εφελκυσμού).</p>
-<div class="ring"><b>Παράδειγμα</b><select id="bp" style="grid-column:span 3;font:15px system-ui;padding:6px"><option value="e9">12.9 · δοκός με πρόβολο</option><option value="e10">12.11 · ζεύγος και ομοιόμορφο</option><option value="e11">12.12 · μερικό φορτίο (Macaulay)</option><option value="t1">Θέμα 12.Θ1</option><option value="ss">Αμφιέρειστη 10 m, μόνο κινητό φορτίο</option></select>
+<div class="ring"><b>Παράδειγμα</b><select id="bp" style="grid-column:span 3;font:15px system-ui;padding:6px"><option value="e9">12.9 · δοκός με πρόβολο</option><option value="e10">12.12 · ζεύγος και ομοιόμορφο</option><option value="e11">12.13 · μερικό φορτίο (Macaulay)</option><option value="t1">Θέμα 12.Θ1</option><option value="ss">Αμφιέρειστη 10 m, μόνο κινητό φορτίο</option></select>
 <b>κινητό P (kN)</b><input id="bP" type="number" value="0"><span style="color:#657982;font-size:14px;grid-column:span 2">0 = χωρίς κινητό φορτίο</span></div>
 <label>θέση του κινητού φορτίου: <b id="bav"></b></label><input type="range" id="ba" min="0" max="1" step="0.005" value="0.5">
 <canvas id="cb" width="720" height="470"></canvas>
@@ -34,12 +34,12 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <p>Η έκφραση γράφεται αυτόματα από τα φορτία της δοκού παραπάνω, με τους κανόνες του Πίνακα 12.2. Οι αγκύλες ⟨x−a⟩ είναι μηδέν πριν από το a. Ο έλεγχος M(L) = 0 (ή M στο ελεύθερο άκρο) γίνεται αριθμητικά.</p>
 <div class="res" id="bm" style="font:15px/1.7 'DejaVu Sans Mono',monospace;border-left-color:#6A1B9A"></div>
 <h2 id="frame">Πλαίσιο: η ροπή γυρίζει τη γωνία</h2>
-<p>Το πλαίσιο του Παραδείγματος 12.14 (άρθρωση στο A, κύλιση στο Δ). Η ροπή σχεδιάζεται στην πλευρά του εφελκυσμού· η διακεκομμένη γραμμή είναι η ίνα αναφοράς (εσωτερική). Δοκίμασε αρνητικό οριζόντιο φορτίο: η ροπή του στύλου περνά στην εξωτερική πλευρά.</p>
+<p>Το πλαίσιο του Παραδείγματος 12.15 (άρθρωση στο A, κύλιση στο Δ). Η ροπή σχεδιάζεται στην πλευρά του εφελκυσμού· η διακεκομμένη γραμμή είναι η ίνα αναφοράς (εσωτερική). Δοκίμασε αρνητικό οριζόντιο φορτίο: η ροπή του στύλου περνά στην εξωτερική πλευρά.</p>
 <div class="ring"><b>q (kN/m)</b><input id="fq" type="number" value="10"><b>H στο B (kN)</b><input id="fH" type="number" value="20"><b>άνοιγμα (m)</b><input id="fL" type="number" value="6"><b>ύψος (m)</b><input id="fh" type="number" value="4"></div>
 <canvas id="cf" width="720" height="360"></canvas>
 <div class="res" id="fr"></div>
 <h2 id="env">Κινητό φορτίο και περιβάλλουσα ροπών</h2>
-<p>Η πεζογέφυρα του Παραδείγματος 12.17. Σύρε το όχημα: η μωβ καμπύλη είναι η ροπή για τη σημερινή θέση και η σκιασμένη περιοχή η περιβάλλουσα που έχει «σχεδιάσει» μέχρι τώρα το φορτίο. Η διακεκομμένη είναι η θεωρητική περιβάλλουσα (g/2 + P/L)·x(L−x).</p>
+<p>Η πεζογέφυρα του Παραδείγματος 12.19. Σύρε το όχημα: η μωβ καμπύλη είναι η ροπή για τη σημερινή θέση και η σκιασμένη περιοχή η περιβάλλουσα που έχει «σχεδιάσει» μέχρι τώρα το φορτίο. Η διακεκομμένη είναι η θεωρητική περιβάλλουσα (g/2 + P/L)·x(L−x).</p>
 <div class="ring"><b>L (m)</b><input id="eL" type="number" value="10"><b>g (kN/m)</b><input id="eg" type="number" value="5"><b>P (kN)</b><input id="eP" type="number" value="50"></div>
 <label>θέση του οχήματος: <b id="eav"></b></label><input type="range" id="ea" min="0" max="1" step="0.005" value="0.2">
 <button onclick="envReset()">Καθάρισε την περιβάλλουσα</button>
@@ -52,7 +52,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <details open><summary>Θέμα 12.Θ2 · πλαίσιο σχήματος Γ</summary>
 <p>1. Αντιδράσεις πάκτωσης: A<sub>x</sub> = −8,0 kN, A<sub>y</sub> = 20,0 kN, M<sub>A</sub> = 64,0 kN·m (αριστερόστροφη).<br>2. Δοκός BΓ με απόσταση s από το Γ· στύλος AB με ύψος y από το A.<br>3–4. Δοκός: N = 0, Q = 5s, M = −2,5s² (πάνω ίνα). Στύλος: N = −20 kN, |Q| = 8 kN, |M| = 40 + 8(3 − y) (εξωτερική ίνα).<br>5. |M<sub>B</sub>| = 40 kN·m και στα δύο μέλη, |M<sub>A</sub>| = 64 kN·m.<br>6. Έλεγχος: η ροπή είναι συνεχής στον κόμβο B και στη βάση ισούται με M<sub>A</sub>.</p></details>
 <h2 id="code">Ο κώδικας του κεφαλαίου</h2>
-<p>Macaulay και περιβάλλουσα (Παραδείγματα 12.12 και 12.17):</p>
+<p>Macaulay και περιβάλλουσα (Παραδείγματα 12.13 και 12.19):</p>
 <textarea id="c1" rows="32"># Κεφ. 12: διαγράμματα με συναρτήσεις ιδιομορφίας (Macaulay) και περιβάλλουσα κινητού φορτίου
 import numpy as np
 
@@ -60,7 +60,7 @@ def mac(x, a, n):
     &quot;&quot;&quot;&lt;x-a&gt;^n: μηδέν πριν από το a, (x-a)^n μετά.&quot;&quot;&quot;
     return np.where(x &gt;= a, (x - a) ** n if n &gt; 0 else 1.0, 0.0)
 
-# Παράδειγμα 12.12: A άρθρωση (0), B κύλιση (6), w = 10 στο [1, 4], P = 15 στο 8
+# Παράδειγμα 12.13: A άρθρωση (0), B κύλιση (6), w = 10 στο [1, 4], P = 15 στο 8
 Ay, By = 12.5, 32.5
 M = lambda x: Ay*x - 5*mac(x, 1, 2) + 5*mac(x, 4, 2) + By*mac(x, 6, 1)
 Q = lambda x: Ay - 10*mac(x, 1, 1) + 10*mac(x, 4, 1) + By*mac(x, 6, 0)
@@ -74,7 +74,7 @@ m = M(x); k = np.where(m[1:-1] * m[2:] &lt; 0)[0] + 1   # αλλαγή προσ�
 x0 = x[k] - m[k] * (x[k+1] - x[k]) / (m[k+1] - m[k])  # γραμμική παρεμβολή
 print(&quot;M = 0 στο x =&quot;, np.round(x0, 3))
 
-# Παράδειγμα 12.17: περιβάλλουσα κινητού P = 50 kN σε αμφιέρειστη L = 10, μόνιμο g = 5 kN/m
+# Παράδειγμα 12.19: περιβάλλουσα κινητού P = 50 kN σε αμφιέρειστη L = 10, μόνιμο g = 5 kN/m
 L, g, P = 10.0, 5.0, 50.0
 xs = np.linspace(0, L, 201)
 Menv = np.zeros_like(xs)

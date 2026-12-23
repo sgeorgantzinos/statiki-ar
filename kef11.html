@@ -27,7 +27,7 @@ details{background:#fff;border-radius:8px;padding:8px 12px;margin:6px 0} summary
 <p>Τέσσερις φορείς του κεφαλαίου, ανοιγμένοι στην κοινή άρθρωση. Βάζετε εσείς τις δυνάμεις στα δύο κομμάτια, και η σελίδα σάς λέει τι είναι λάθος και γιατί.</p>
 <a class="ar" href="des11.html">Σχεδίασε το ΔΕΣ</a>
 <h2 id="arch">Παραβολικό τριαρθρωτό τόξο</h2>
-<p>Το τόξο του Παραδείγματος 11.11. Η διακεκομμένη γραμμή είναι η γραμμή των ωθήσεων (το σχοινοπολύγωνο του φορτίου). Η ροπή σε κάθε σημείο είναι M = H·e, με e την κατακόρυφη απόσταση του τόξου από τη γραμμή ωθήσεων.</p>
+<p>Το τόξο του Παραδείγματος 11.12. Η διακεκομμένη γραμμή είναι η γραμμή των ωθήσεων (το σχοινοπολύγωνο του φορτίου). Η ροπή σε κάθε σημείο είναι M = H·e, με e την κατακόρυφη απόσταση του τόξου από τη γραμμή ωθήσεων.</p>
 <div class="ring"><b>L (m)</b><input id="aL" type="number" value="20"><b>f (m)</b><input id="af" type="number" value="5"><b>q (kN/m)</b><input id="aq" type="number" value="10"></div>
 <label>φορτισμένο μήκος από αριστερά: <b id="av"></b></label><input type="range" id="ak" min="0.05" max="1" step="0.05" value="0.5">
 <canvas id="ca" width="720" height="400"></canvas>
@@ -67,15 +67,15 @@ U = pin(&quot;A&quot;, (0, 0), &quot;AC&quot;) + [(&quot;By&quot;, [(&quot;BC&qu
 x = solve([&quot;AC&quot;, &quot;BC&quot;], U, [(&quot;AC&quot;, (1.5, 3), (0, -12))])
 print(&quot;11.1:&quot;, &quot;, &quot;.join(f&quot;{k} = {v:.2f}&quot; for k, v in x.items()))
 
-# Παράδειγμα 11.8: τριαρθρωτό πλαίσιο, q = 5 kN/m στη ζύγωση, άνεμος 6 kN
+# Παράδειγμα 11.9: τριαρθρωτό πλαίσιο, q = 5 kN/m στη ζύγωση, άνεμος 6 kN
 U = pin(&quot;A&quot;, (0, 0), &quot;L&quot;) + pin(&quot;B&quot;, (8, 0), &quot;R&quot;) + pin(&quot;C&quot;, (4, 4), &quot;R&quot;, &quot;L&quot;)
 x = solve([&quot;L&quot;, &quot;R&quot;], U, [(&quot;L&quot;, (2, 4), (0, -20)), (&quot;R&quot;, (6, 4), (0, -20)), (&quot;L&quot;, (0, 4), (6, 0))])
-print(&quot;11.8:&quot;, &quot;, &quot;.join(f&quot;{k} = {v:.2f}&quot; for k, v in x.items()))
+print(&quot;11.9:&quot;, &quot;, &quot;.join(f&quot;{k} = {v:.2f}&quot; for k, v in x.items()))
 
-# Παράδειγμα 11.11: παραβολικό τόξο, M(x) = M0(x) - H·y(x), φορτίο στο αριστερό μισό
+# Παράδειγμα 11.12: παραβολικό τόξο, M(x) = M0(x) - H·y(x), φορτίο στο αριστερό μισό
 L, f, q = 20.0, 5.0, 10.0
 VA = q * L / 2 * (L - L / 4) / L; H = (VA * L / 2 - q * (L / 2) ** 2 / 2) / f
-print(f&quot;11.11: VA = {VA:.2f}, H = {H:.2f} kN&quot;)
+print(f&quot;11.12: VA = {VA:.2f}, H = {H:.2f} kN&quot;)
 for xx in (2.5, 5, 7.5, 10, 12.5, 15, 17.5):
     M0 = VA * xx - q * min(xx, L / 2) * (xx - min(xx, L / 2) / 2)
     y = 4 * f * xx * (L - xx) / L ** 2
