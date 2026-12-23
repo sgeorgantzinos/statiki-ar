@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Στατική, Κεφάλαιο 11: σχεδίασε το ΔΕΣ</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#173448;--mut:#526a77;--soft:#e6f2f2;--teal:#087878;--onteal:#fff;
+--beam:#8fb3cc;--edge:#173448;--sup:#f2a33a;--load:#c62828;--re:#1565c0;--mom:#7b1fa2;--int:#2e7d32;--msoft:#f3e5f7;--bad:#a84300}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:#173448;color:#fff;padding:14px 16px}
+header div,main{max-width:680px;margin:auto}
+h1{font-size:24px;line-height:1.15;margin:0}header a{color:#fff}header p{margin:4px 0 0;color:#cfe0e8;font-size:14px}
+main{padding:12px 16px 40px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+button{font:600 15px/1.2 inherit;font-family:inherit;min-height:44px;border:1px solid var(--teal);border-radius:9px;background:transparent;color:var(--teal);padding:8px 12px;cursor:pointer}
+button.on,button.main{background:var(--teal);color:var(--onteal)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+h2{font-size:18px;margin:14px 0 2px}#say{margin:0;font-size:15px}
+svg{display:block;width:100%;max-width:520px;margin:4px auto 0;user-select:none;-webkit-user-select:none}
+svg text{font:600 13px "Noto Sans",system-ui,sans-serif;fill:var(--ink)}
+.hot,.tip{cursor:pointer}.hot:focus-visible,.tip:focus-visible{outline:none}.hot:focus-visible .o,.tip:focus-visible circle{stroke:var(--sup);stroke-width:4}
+#bar{min-height:50px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:15px;color:var(--mut);text-align:center}
+
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.act .main{flex:1 1 150px}
+#out{margin-top:12px}#out:empty{display:none}
+#out>div{background:var(--soft);border-radius:10px;padding:12px 14px}
+#out h3{margin:0 0 6px;font-size:17px}#out p{margin:6px 0}#out ol,#out ul{margin:6px 0;padding-left:22px}#out li{margin:5px 0}
+.cap{font-weight:600;font-size:14px;color:var(--mut);margin:12px 0 0;text-align:center}
+.foot{font-size:14px;color:var(--mut);margin-top:18px}
+#how{background:var(--soft);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}#how summary{font-weight:700;font-size:17px;cursor:pointer;min-height:28px}#how ol{margin:4px 0;padding-left:22px}#how li{margin:4px 0}#how p{margin:4px 0}
+</style></head><body>
+<header><div><h1>Σχεδίασε το ΔΕΣ κάθε μέλους</h1><p>Χωρίζουμε τον φορέα στην άρθρωση και βρίσκεις τι ασκείται σε κάθε κομμάτι. <a href="kef11.html">Κεφάλαιο 11</a></p></div></header>
+<main>
+<nav id="tabs" aria-label="Φορείς"></nav>
+<details id="how" open><summary>Τι κάνεις</summary><ol>
+<li><b>Κοίτα τα δύο κομμάτια</b> στο κάτω σχήμα. Είναι ο ίδιος φορέας, ανοιγμένος στην κοινή άρθρωση.</li>
+<li><b>Πάτα έναν κύκλο</b> και μετά <b>το βέλος</b> που δείχνει προς τα πού είναι η δύναμη σε αυτό το κομμάτι. Τα καμπύλα βέλη είναι ροπές.</li>
+<li><b>Κάνε το ίδιο και στα δύο κομμάτια</b>: στις στηρίξεις, στην άρθρωση που ανοίξαμε και στον ελκυστήρα, αν υπάρχει.</li>
+<li><b>Πάτα «Έλεγξε την απάντησή μου».</b> Η σελίδα σού λέει τι είναι λάθος και γιατί.</li></ol>
+<p>Το μυστικό: στην κοινή άρθρωση, ό,τι ασκεί το ένα κομμάτι στο άλλο γυρίζει πίσω <b>ίσο και αντίθετο</b>. Αν στο ένα βάλεις →, στο άλλο βάζεις ←.</p></details>
+<h2 id="ttl"></h2><p id="say"></p>
+<p class="cap">Ολόκληρος ο φορέας</p><svg id="full" role="img" aria-label="Ολόκληρος ο φορέας με τα φορτία"></svg>
+<p class="cap">Τα δύο κομμάτια χωριστά: εδώ βάζεις τις δυνάμεις</p><svg id="fig" role="group" aria-label="Τα δύο κομμάτια του φορέα"></svg>
+<div id="bar" aria-live="polite"></div>
+<div class="act"><button class="main" id="chk">Έλεγξε την απάντησή μου</button><button id="undo">Σβήσε το τελευταίο</button><button id="clr">Από την αρχή</button><button id="sol">Δείξε μου τη λύση</button></div>
+<div id="out" aria-live="polite"></div>
+<p class="foot">Τα κόκκινα βέλη είναι τα γνωστά φορτία και υπάρχουν ήδη. Τα βάρη των μελών αμελούνται. Μπλε είναι οι αντιδράσεις, πράσινες οι δυνάμεις ανάμεσα στα κομμάτια. Για να σβήσεις μια δύναμη, πάτα ξανά τον ίδιο κύκλο και το ίδιο βέλος.</p>
+</main>
+<script>
+{
+// Συντεταγμένες σε m. O: θέση κάθε κομματιού στο σχήμα, s: px ανά m, b: κομμάτι, i: προς τα πού είναι το σώμα.
+// need: ζητούμενα. both: δεκτή και η αντίθετη φορά, pr: ζεύγος δράσης-αντίδρασης, opt: δεκτό αλλά όχι υποχρεωτικό, v: τιμή βιβλίου κατά τη γωνία a.
+// Q: φορτία ανά κομμάτι (x,y,Fx,Fy), για τον έλεγχο ισορροπίας.
+const hinge=(a,b,n,x,y,o={})=>[{p:a,a:0,both:1,pr:n+'_x',n:n+'_x',v:x,...(o.optx?{opt:1}:{})},{p:a,a:90,both:1,pr:n+'_y',n:n+'_y',v:y},{p:b,a:0,both:1,pr:n+'_x',n:n+'_x′',v:-x,...(o.optx?{opt:1}:{})},{p:b,a:90,both:1,pr:n+'_y',n:n+'_y′',v:-y}];
+const S=[
+{t:'Φορέας 1: δοκός Gerber',ref:'Παράδειγμα 11.7, σελ. 466',say:'Άρθρωση στο A, κυλίσεις στα B και C. Η δοκός ανοίγει στην εσωτερική άρθρωση G.',
+ s:25,H:300,FH:120,O:[[46,232],[46,98]],F:[[46,66]],mem:[[[0,0],[8,0]],[[8,0],[12,0]]],
+ p:{A:{b:0,m:[0,0],t:'pin',i:[1,1]},B:{b:0,m:[6,0],t:'roll',i:[.2,1]},G:{b:0,m:[8,0],t:'hin',i:[-1,0],q:'G′'},'G′':{b:1,m:[8,0],t:'hin',i:[1,0],q:'G'},C:{b:1,m:[12,0],t:'roll',i:[-1,1]}},
+ L:[{b:0,m:[3,0],a:270,t:'20 kN'},{b:1,u:[[8,0],[12,0]],t:'6 kN/m'}],Q:[[[3,0,0,-20]],[[10,0,0,-24]]],
+ need:[{p:'A',a:0,both:1,n:'A_x',v:0,opt:1},{p:'A',a:90,both:1,n:'A_y',v:6},{p:'B',a:90,n:'B_y',v:26},{p:'C',a:90,n:'C_y',v:12},...hinge('G','G′','G',0,-12,{optx:1})],
+ end:'Κανένα φορτίο δεν είναι οριζόντιο, άρα A<sub>x</sub> = G<sub>x</sub> = 0. Γι’ αυτό το βιβλίο δεν τις σχεδιάζει, και εδώ είναι δεκτά και τα δύο. Λύνεται πρώτο το κομμάτι GC, γιατί δεν στέκει μόνο του.'},
+{t:'Φορέας 2: τριαρθρωτό πλαίσιο',ref:'Παράδειγμα 11.9, σελ. 471',say:'Αρθρώσεις στα A και B. Το πλαίσιο ανοίγει στην άρθρωση C. Οι γωνίες D και E είναι άκαμπτες.',
+ s:25,H:290,FH:208,O:[[56,212],[146,212]],F:[[96,168]],mem:[[[0,0],[0,4],[4,4]],[[4,4],[8,4],[8,0]]],
+ p:{A:{b:0,m:[0,0],t:'pin',i:[1,1]},C:{b:0,m:[4,4],t:'hin',i:[-1,-1],q:'C′'},'C′':{b:1,m:[4,4],t:'hin',i:[1,-1],q:'C'},E:{b:1,m:[8,4],t:'rig',i:[-1,-1]},B:{b:1,m:[8,0],t:'pin',i:[-1,1]}},
+ L:[{b:0,m:[0,4],a:0,t:'6 kN'},{b:0,u:[[0,4],[4,4]],t:'5 kN/m'},{b:1,u:[[4,4],[8,4]],t:'5 kN/m'}],Q:[[[0,4,6,0],[2,4,0,-20]],[[6,4,0,-20]]],
+ need:[{p:'A',a:0,both:1,n:'A_x',v:7},{p:'A',a:90,both:1,n:'A_y',v:17},{p:'B',a:0,both:1,n:'B_x',v:-13},{p:'B',a:90,both:1,n:'B_y',v:23},...hinge('C','C′','C',-13,3)],
+ end:'Οι δύο στηρίξεις σπρώχνουν το πλαίσιο προς τα μέσα. Αυτή είναι η ώθηση του τριαρθρωτού φορέα.'},
+{t:'Φορέας 3: πτυσσόμενη σκάλα',ref:'Παράδειγμα 11.1, σελ. 454',say:'Άρθρωση στο A, λείο δάπεδο στο B, ελκυστήρας DE. Η σκάλα ανοίγει στην άρθρωση C και ο ελκυστήρας κόβεται.',
+ s:44,H:300,FH:250,O:[[46,250],[158,250]],F:[[108,212]],mem:[[[0,0],[2,4]],[[2,4],[4,0]]],tie:['D','E'],
+ p:{A:{b:0,m:[0,0],t:'pin',i:[1,1]},D:{b:0,m:[1,2],t:'tie',n:0,i:[-1,0]},C:{b:0,m:[2,4],t:'hin',i:[-1,-1],q:'C′'},'C′':{b:1,m:[2,4],t:'hin',i:[1,-1],q:'C'},E:{b:1,m:[3,2],t:'tie',n:180,i:[1,0]},B:{b:1,m:[4,0],t:'smooth',i:[-1,1]}},
+ L:[{b:0,m:[1.5,3],a:270,t:'12 kN'}],Q:[[[1.5,3,0,-12]],[]],
+ need:[{p:'A',a:0,both:1,n:'A_x',v:0},{p:'A',a:90,both:1,n:'A_y',v:7.5},{p:'B',a:90,n:'B_y',v:4.5},{p:'D',a:0,n:'F_DE',pr:'F_DE',v:4.5},{p:'E',a:180,n:'F_DE',pr:'F_DE',v:4.5},...hinge('C','C′','C',-4.5,4.5)],
+ end:'Χωρίς τον ελκυστήρα το λείο πόδι B θα γλιστρούσε προς τα έξω και η σκάλα θα έπεφτε.'},
+{t:'Φορέας 4: πλαίσιο με ελκυστήρα',ref:'Παράδειγμα 11.11, σελ. 474',say:'Άρθρωση στο A, κύλιση στο B, ελκυστήρας DE. Το πλαίσιο ανοίγει στον κορφιά C και ο ελκυστήρας κόβεται.',
+ s:17,H:280,FH:190,O:[[56,200],[140,200]],F:[[94,150]],mem:[[[0,0],[0,4],[6,6]],[[6,6],[12,4],[12,0]]],tie:['D','E'],
+ p:{A:{b:0,m:[0,0],t:'pin',i:[1,1]},D:{b:0,m:[0,4],t:'tie',n:0,i:[-1,0]},C:{b:0,m:[6,6],t:'hin',i:[-1,-1],q:'C′'},'C′':{b:1,m:[6,6],t:'hin',i:[1,-1],q:'C'},E:{b:1,m:[12,4],t:'tie',n:180,i:[1,0]},B:{b:1,m:[12,0],t:'roll',i:[-1,1]}},
+ L:[{b:0,m:[0,4],a:0,t:'3 kN'},{b:0,u:[[0,4],[6,6]],t:'2 kN/m'},{b:1,u:[[6,6],[12,4]],t:'2 kN/m'}],Q:[[[0,4,3,0],[3,5,0,-12]],[[9,5,0,-12]]],
+ need:[{p:'A',a:0,both:1,n:'A_x',v:-3},{p:'A',a:90,both:1,n:'A_y',v:11},{p:'B',a:90,n:'B_y',v:13},{p:'D',a:0,n:'T',pr:'T',v:21},{p:'E',a:180,n:'T',pr:'T',v:21},...hinge('C','C′','C',-21,1)],
+ end:'Ο ελκυστήρας παίρνει την ώθηση, γι’ αυτό στο B αρκεί μια κύλιση.'}];
+const $=i=>document.getElementById(i),R=Math.PI/180,mod=a=>((a%360)+360)%360;
+const same=(a,b)=>Math.abs(mod(a-b+180)-180)<1,line=(a,b)=>same(a,b)||same(a,b+180);
+let st={k:0,f:S.map(()=>[]),done:S.map(()=>0),tries:S.map(()=>0)},sel=null,res=null;
+const good=o=>o&&Array.isArray(o.f)&&o.f.length==S.length&&S[o.k]&&o.done?.length==S.length&&o.tries?.length==S.length;
+const save=()=>{try{localStorage.setItem('des11-v1',JSON.stringify(st))}catch{}};
+const num=v=>(Math.abs(v)<1e-9?0:v).toFixed(2).replace('.',',').replace('-','−');
+const sub=(t)=>{const[a,b]=t.split('_');return b?`${a}<sub>${b}</sub>`:a};
+const lab=(x,y,t,c)=>{const[a,b]=t.split('_');return`<text x="${x}" y="${y}" text-anchor="middle" style="fill:${c};paint-order:stroke;stroke:var(--bg);stroke-width:4px">${a}${b?`<tspan dy="4" font-size="10">${b}</tspan>`:''}</text>`};
+// βέλος από (x,y) κατά γωνία a, μήκος L
+function arr(x,y,a,L,c,o=''){const u=Math.cos(a*R),v=-Math.sin(a*R),X=x+u*L,Y=y+v*L,h=10,w=4.6;
+ return`<line x1="${x}" y1="${y}" x2="${X-u*h*.8}" y2="${Y-v*h*.8}" stroke="${c}" stroke-width="3" ${o}/><path d="M${X} ${Y}L${X-u*h-v*w} ${Y-v*h+u*w}L${X-u*h+v*w} ${Y-v*h-u*w}Z" fill="${c}"/>`}
+const head=(x,y,a,L,c,o)=>arr(x-Math.cos(a*R)*L,y+Math.sin(a*R)*L,a,L,c,o);
+function mom(x,y,s,r,c,o=''){const a=s>0?-40:220,b=s>0?200:-20,P=t=>[x+r*Math.cos(t*R),y-r*Math.sin(t*R)],p=P(a),q=P(b-s*14),e=P(b),d=b+s*78;
+ const u=Math.cos(d*R),v=-Math.sin(d*R),h=10,w=5;return`<path d="M${p}A${r} ${r} 0 ${Math.abs(b-a)>190?1:0} ${s>0?0:1} ${q}" fill="none" stroke="${c}" stroke-width="3" ${o}/><path d="M${e[0]+u*3} ${e[1]+v*3}L${e[0]-u*h-v*w} ${e[1]-v*h+u*w}L${e[0]-u*h+v*w} ${e[1]-v*h-u*w}Z" fill="${c}"/>`}
+const bar=(x,y,X,Y)=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="var(--edge)" stroke-width="13"/><line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="var(--beam)" stroke-width="10"/>`;
+// έδαφος: γραμμή μήκους 2w με διαγράμμιση, στραμμένη κατά r μοίρες (στη μεριά +y)
+const gnd=(x,y,w,r=0)=>{let h='';for(let i=-w+4;i<=w;i+=8)h+=`M${i} 0l-6 8`;return`<g transform="translate(${x} ${y})rotate(${r})" stroke="var(--edge)" fill="none"><path d="M${-w} 0H${w}" stroke-width="2"/><path d="${h}"/></g>`};
+const pin=(x,y)=>`<path d="M${x} ${y+5}l-13 21h26z" fill="var(--sup)" stroke="var(--edge)"/>`+gnd(x,y+26,20);
+const roll=(x,y,r)=>`<g transform="rotate(${r} ${x} ${y})"><path d="M${x} ${y+5}l-12 16h24z" fill="var(--sup)" stroke="var(--edge)"/><circle cx="${x-7}" cy="${y+25}" r="4" fill="var(--bg)" stroke="var(--edge)"/><circle cx="${x+7}" cy="${y+25}" r="4" fill="var(--bg)" stroke="var(--edge)"/>${gnd(x,y+29,20)}</g>`;
+const L='var(--load)',M='var(--mom)';
+
+const at=(s,m,b,full)=>{const o=full?s.F[0]:s.O[b];return[o[0]+m[0]*s.s,o[1]-m[1]*s.s]};
+function scene(s,full,F){let h='';const pos=p=>at(s,s.p[p].m,s.p[p].b,full),has=p=>F.some(o=>o.p==p);
+ if(s.tie){const a=pos(s.tie[0]),b=pos(s.tie[1]);h+=`<path d="M${a}L${b}" stroke="var(--edge)" stroke-width="2.5" ${full?'':`stroke-dasharray="5 5" opacity="${s.tie.some(has)?.15:.6}"`}/>`}
+ for(const p in s.p){const[x,y]=pos(p),t=s.p[p].t,g=t=='pin'?pin(x,y):t=='roll'?roll(x,y,0):t=='smooth'?gnd(x,y+8,22):'';if(g)h+=`<g opacity="${has(p)?.16:1}">${g}</g>`}
+ s.mem.forEach((m,b)=>{const q=m.map(v=>at(s,v,b,full).join(' ')).join('L');h+=`<path d="M${q}" fill="none" stroke="var(--edge)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M${q}" fill="none" stroke="var(--beam)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`});
+ for(const l of s.L){if(l.u){const[a,b]=l.u.map(v=>at(s,v,l.b,full)),n=4;h+=`<path d="M${a[0]} ${a[1]-34}L${b[0]} ${b[1]-34}V${b[1]-7}L${a[0]} ${a[1]-7}Z" fill="${L}" fill-opacity=".12"/><path d="M${a[0]} ${a[1]-34}L${b[0]} ${b[1]-34}" stroke="${L}" stroke-width="2"/>`;
+   for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,y=a[1]+(b[1]-a[1])*i/n;h+=head(x,y-7,270,27,L,'style="stroke-width:1.5"')}
+   if(!full||!l.b||s.L.filter(q=>q.u).length<2)h+=lab((a[0]+b[0])/2,(a[1]+b[1])/2-44,l.t,L)}
+  else{const[x,y]=at(s,l.m,l.b,full);h+=l.a==270?head(x,y-7,270,44,L)+lab(x-(s.tie?24:0),y-(s.tie?42:57),l.t,L):head(x-7,y,0,38,L)+lab(x-28,y-9,l.t,L)}}
+ return h}
+const ptype={pin:'άρθρωση',roll:'κύλιση',smooth:'λείο δάπεδο',hin:'κοινή άρθρωση',tie:'ελκυστήρας',rig:'άκαμπτη γωνία'};
+function why(P,o){const t=P.t,sl=!line(o.a,0)&&!line(o.a,90);
+ if(t=='rig')return'Στη γωνία E το κομμάτι είναι συνεχές. Εδώ δεν κόψαμε τίποτα και δεν υπάρχει στήριξη, άρα δεν μπαίνει δύναμη.';
+ if(o.m)return{pin:'Η άρθρωση αφήνει το σώμα να στραφεί, άρα δεν δίνει ροπή.',roll:'Η κύλιση αφήνει το σώμα να στραφεί, άρα δεν δίνει ροπή.',smooth:'Η επαφή σε ένα σημείο δεν εμποδίζει τη στροφή, άρα δεν δίνει ροπή.',hin:'Τα δύο κομμάτια στρέφονται ελεύθερα γύρω από την κοινή άρθρωση, άρα δεν μεταφέρεται ροπή.',tie:'Ο ελκυστήρας είναι αρθρωμένος στα άκρα του. Μόνο τραβά, δεν δίνει ροπή.'}[t];
+ if(t=='pin'||t=='hin')return sl?'Η διεύθυνση της δύναμης εδώ είναι άγνωστη. Βάλε δύο συνιστώσες, μία οριζόντια και μία κατακόρυφη.':'Έχεις ήδη άγνωστο σε αυτή τη διεύθυνση. Μία φορά αρκεί: το πρόσημο θα δείξει τη φορά του.';
+ if(t=='tie')return same(o.a,P.n+180)?'Η φορά είναι ανάποδη. Ο ελκυστήρας τραβά τα δύο κομμάτια το ένα προς το άλλο.':'Ο ελκυστήρας φορτίζεται μόνο στα άκρα του, άρα είναι μέλος δύο δυνάμεων: η δύναμή του είναι κατά μήκος του, και μόνο αυτή.';
+ const w=t=='roll'?'Η κύλιση':'Το λείο δάπεδο';
+ return same(o.a,270)?`Η φορά είναι ανάποδη. ${w} σπρώχνει το σώμα προς τα πάνω, δεν το τραβά.`:line(o.a,0)?`${w} δεν εμποδίζει την οριζόντια κίνηση, άρα δεν δίνει οριζόντια δύναμη.`:`${w} δίνει μία μόνο δύναμη, κάθετη στην επιφάνεια.`}
+const rule={pin:'Η άρθρωση εμποδίζει κάθε μετακίνηση αλλά όχι τη στροφή: μία οριζόντια και μία κατακόρυφη δύναμη.',roll:'Η κύλιση δίνει μία δύναμη, κάθετη στην επιφάνεια, προς το σώμα.',smooth:'Το λείο δάπεδο δίνει μία δύναμη, κάθετη σε αυτό, προς το σώμα.',hin:'Η κοινή άρθρωση δίνει σε κάθε κομμάτι μία οριζόντια και μία κατακόρυφη δύναμη, αντίθετες από του άλλου.',tie:'Ο κομμένος ελκυστήρας τραβά το κομμάτι προς το μέρος του, κατά μήκος του.'};
+const ask={pin:'Ποιες κινήσεις εμποδίζει η άρθρωση;',roll:'Ποια κίνηση εμποδίζει η κύλιση;',smooth:'Τι ασκεί το λείο δάπεδο στη σκάλα;',hin:'Τι ασκεί εδώ το άλλο κομμάτι;',tie:'Τι ασκεί ο ελκυστήρας που κόψαμε;'};
+function judge(k,F){const s=S[k],used=s.need.map(()=>-1),bad=[],msg=[],mt=F.map((o,j)=>{const i=o.m?-1:s.need.findIndex((n,i)=>used[i]<0&&n.p==o.p&&(n.both?line(n.a,o.a):same(n.a,o.a)));if(i>=0)used[i]=j;else{bad.push(j);msg.push({p:o.p,t:why(s.p[o.p],o)})}return i});
+ // δράση και αντίδραση: στα δύο κομμάτια οι φορές πρέπει να είναι αντίθετες
+ s.need.forEach((n,i)=>{const e=s.need.findIndex((m,q)=>q>i&&m.pr&&m.pr==n.pr);if(e<0||used[i]<0||used[e]<0)return;const j=used[e];if(same(F[used[i]].a,F[j].a)){bad.push(j);mt[j]=-1;msg.push({p:n.p+' και '+s.need[e].p,t:`Έβαλες την ίδια φορά και στα δύο κομμάτια. Η δύναμη που ασκεί το ένα στο άλλο γυρίζει πίσω αντίθετη: άλλαξε τη μία από τις δύο.`})}});
+ const miss=[];s.need.forEach((n,i)=>{if(used[i]>=0)return;const e=n.pr?s.need.findIndex((m,q)=>q!=i&&m.pr==n.pr):-1;if(n.opt&&!(e>=0&&used[e]>=0))return;if(!miss.includes(n.p))miss.push(n.p)});
+ return{mt,bad,used,miss,msg}}
+const dirs=P=>{return[...Array(12)].map((_,i)=>i*30)};
+const word=a=>({0:'δεξιά',90:'πάνω',180:'αριστερά',270:'κάτω'}[a]||`γωνία ${Math.round(a)} μοίρες`);
+// ο δίσκος επιλογής μένει μέσα στο σχήμα ακόμη κι αν το σημείο είναι στην άκρη
+const ring=()=>{const s=S[st.k],P=s.p[sel],[x,y]=at(s,P.m,P.b);return{...P,x:Math.min(304,Math.max(88,x)),y:Math.min(s.H-88,Math.max(88,y))}};
+function draw(){const k=st.k,s=S[k],F=st.f[k],xy=p=>{const[x,y]=at(s,s.p[p].m,s.p[p].b);return{...s.p[p],x,y}};
+ $('tabs').innerHTML=S.map((q,i)=>`<button data-i="${i}" class="${i==k?'on':''}" aria-current="${i==k}" aria-label="${q.t}${st.done[i]==1?', λύθηκε':''}">${i+1}${st.done[i]==1?' ✓':''}</button>`).join('');
+ $('ttl').textContent=s.t;$('say').textContent=s.say;
+ $('full').setAttribute('viewBox',`0 0 392 ${s.FH}`);$('full').innerHTML=scene(s,true,[])+Object.keys(s.p).filter(p=>!p.includes('′')).map(p=>{const[x,y]=at(s,s.p[p].m,0,true),t=s.p[p].t;return(t=='hin'?`<circle cx="${x}" cy="${y}" r="5" fill="var(--bg)" stroke="var(--edge)" stroke-width="2"/>`:'')+lab(x+(t=='hin'?0:'AD'.includes(p)||(p=='B'&&!k)?-17:17),y+(t=='hin'?(k==2?-12:22):k!=2&&'DE'.includes(p)?16:-10),p,'var(--ink)')}).join('');
+ let h=scene(s,false,F);
+ F.forEach((o,j)=>{const P=xy(o.p),i=res?res.mt[j]:-2,b=res&&i<0,c=b?'var(--bad)':o.m?M:['hin','tie'].includes(P.t)?'var(--int)':'var(--re)',da=b?'stroke-dasharray="6 4"':'';let x,y;
+  if(o.m){h+=mom(P.x,P.y,o.m,27,c,da);x=P.x-22;y=P.y-38}
+  else{const u=Math.cos(o.a*R),v=Math.sin(o.a*R),inn=u*P.i[0]+v*P.i[1]>.1,g=8,q=inn?-1:1;
+   h+=inn?head(P.x-u*g,P.y+v*g,o.a,36,c,da):arr(P.x+u*g,P.y-v*g,o.a,36,c,da);
+   x=P.x+q*u*(Math.abs(v)<.3?32:50)+(Math.abs(u)<.3?(P.t=='hin'?-P.i[0]*17:17):0);y=P.y-q*v*50+(Math.abs(v)<.3?-9:5);if(Math.abs(u)<.3)y=P.y-q*v*38+5}
+  if(b)h+=`<circle cx="${x}" cy="${y-5}" r="10" fill="var(--bad)"/><text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--bg)">${res.bad.indexOf(j)+1}</text>`;
+  else if(i>=0)h+=lab(x,y,s.need[i].n,c)});
+ for(const p in s.p){const P=xy(p),o=P.t=='hin'?(k?[-P.i[0]*8,24]:[-P.i[0]*16,-12]):P.t=='tie'?[P.i[0]*20,k==2?-4:20]:P.t=='rig'?[17,-9]:[P.i[0]<0||p=='B'?17:-17,-12];
+  h+=`<g class="hot" data-p="${p}" tabindex="0" role="button" aria-label="Σημείο ${p}, ${ptype[P.t]}"><circle cx="${P.x}" cy="${P.y}" r="21" fill="transparent"/><circle class="o" cx="${P.x}" cy="${P.y}" r="7.5" fill="var(--bg)" stroke="var(--teal)" stroke-width="3"/>${lab(P.x+o[0],P.y+o[1],p,'var(--ink)')}</g>`}
+ if(sel){const P=ring();h+=`<circle id="disc" cx="${P.x}" cy="${P.y}" r="87" fill="var(--bg)" opacity=".96" stroke="var(--teal)"/>`;
+  for(const a of dirs(P)){const on=F.some(o=>o.p==sel&&!o.m&&same(o.a,a)),x=P.x+68*Math.cos(a*R),y=P.y-68*Math.sin(a*R);
+   h+=`<g class="tip" data-a="${a}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Δύναμη στο ${sel}, ${word(a)}"><circle cx="${x}" cy="${y}" r="14.5" fill="${on?'var(--re)':'var(--soft)'}"/>${arr(x-9*Math.cos(a*R),y+9*Math.sin(a*R),a,19,on?'var(--bg)':'var(--re)')}</g>`}
+  for(const m of[1,-1]){const on=F.some(o=>o.p==sel&&o.m==m),x=P.x-m*24;
+   h+=`<g class="tip" data-m="${m}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Ροπή στο ${sel}, ${m>0?'αριστερόστροφη':'δεξιόστροφη'}"><circle cx="${x}" cy="${P.y}" r="22" fill="${on?M:'var(--msoft)'}"/>${mom(x,P.y+1,m,12,on?'var(--bg)':M)}</g>`}}
+ $('fig').setAttribute('viewBox',`0 0 392 ${s.H}`);$('fig').innerHTML=h;
+ $('bar').innerHTML=sel?`<span>Ίσιο βέλος: δύναμη στο ${sel}. Καμπύλο βέλος: ροπή στο ${sel}.</span><button id="x">Κλείσιμο</button>`:F.length?'Λείπει κι άλλη δύναμη; Πάτα πάλι έναν κύκλο. Αν τελείωσες, πάτα «Έλεγξε την απάντησή μου».':'Ξεκίνα: πάτα έναν κύκλο στο σχήμα.';
+ $('undo').disabled=$('clr').disabled=!F.length;$('chk').disabled=!F.length;save()}
+function put(o){const F=st.f[st.k],i=F.findIndex(q=>q.p==o.p&&(o.m?q.m==o.m:!q.m&&same(q.a,o.a)));i<0?F.push(o):F.splice(i,1);const p=sel;sel=null;clear();draw();$('fig').querySelector(`[data-p="${p}"]`)?.focus({preventScroll:true})}
+const pick=t=>put(t.dataset.m?{p:sel,m:+t.dataset.m}:{p:sel,a:+t.dataset.a});
+function clear(){res=null;$('out').innerHTML=''}
+function check(shown){const k=st.k,s=S[k],F=st.f[k];sel=null;res=judge(k,F);const ok=!res.bad.length&&!res.miss.length;let h;
+ if(ok){st.done[k]=shown||st.done[k]==2?2:1;if(shown)st.done[k]=2;const un=s.need.filter((n,i)=>res.used[i]>=0&&!(n.pr&&s.need.findIndex(m=>m.pr==n.pr)<i));
+  h=`<h3>${shown?'Η λύση':'Σωστά και τα δύο ΔΕΣ'}</h3><p>Κάθε κομμάτι δίνει 3 εξισώσεις ισορροπίας, σύνολο 6. Οι άγνωστοι του φορέα είναι κι αυτοί 6, γιατί οι κοινές δυνάμεις μετράνε μία φορά. Άρα λύνεται.</p><p>Με τη φορά που σχεδιάστηκε, οι εξισώσεις δίνουν:</p><ul>`+un.map(n=>{const i=s.need.indexOf(n),v=same(F[res.used[i]].a,n.a)?n.v:-n.v;return`<li>${sub(n.n)} = ${num(v)} kN${n.pr?', ίση και αντίθετη στα δύο κομμάτια':''}${v<0?' (αρνητικό: η πραγματική φορά είναι η αντίθετη'+(n.pr?' και στα δύο':'')+')':''}</li>`}).join('')+`</ul><p>${s.end}</p>`;
+  h+=`<p>${s.ref}.</p>`+(k<S.length-1?'<button class="main" id="nx">Επόμενος φορέας</button>':`<p>Ήταν ο τελευταίος. Έλυσες χωρίς βοήθεια ${st.done.filter(x=>x==1).length} από τους ${S.length}.</p>`)}
+ else{st.tries[k]++;h=`<h3>Όχι ακόμη</h3>`;if(res.msg.length)h+='<ol>'+res.msg.map(m=>`<li><b>Στο ${m.p}:</b> ${m.t}</li>`).join('')+'</ol>';
+  if(res.miss.length)h+=(res.msg.length?'<p>Λείπει επίσης κάτι:</p>':'<p>Ό,τι έβαλες είναι σωστό, αλλά λείπει κάτι:</p>')+'<ul>'+res.miss.map(p=>{const t=s.p[p].t;return`<li><b>Στο ${p}:</b> ${(st.tries[k]<2?ask:rule)[t]}</li>`}).join('')+'</ul>'}
+ draw();$('out').innerHTML=`<div>${h}</div>`;$('out').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function go(i){st.k=i;$('how').open=i==0;sel=null;clear();draw()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('fig').onclick=e=>{const t=e.target.closest('.tip'),h=e.target.closest('.hot');
+ if(t)pick(t);
+ else if(sel){ // άγγιγμα μέσα στον δίσκο: η πλησιέστερη φορά, στο κέντρο κλείνει
+  const P=ring(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('fig').getScreenCTM().inverse()),x=q.x-P.x,y=P.y-q.y,r=Math.hypot(x,y);
+  if(e.target.id=='disc'&&r>48){const g=Math.atan2(y,x)/R,z=a=>Math.abs(mod(a-g+180)-180);put({p:sel,a:dirs(P).sort((a,b)=>z(a)-z(b))[0]})}else{sel=null;draw()}}
+ else if(h){sel=h.dataset.p;clear();draw()}};
+$('fig').onkeydown=e=>{if(e.key=='Escape'&&sel){sel=null;draw()}if(e.key!='Enter'&&e.key!=' ')return;const t=e.target.closest('.tip'),h=e.target.closest('.hot');if(!t&&!h)return;e.preventDefault();if(t)pick(t);else{sel=h.dataset.p;clear();draw();$('fig').querySelector('.tip').focus({preventScroll:true})}};
+$('bar').onclick=e=>{const b=e.target.closest('button');if(b){sel=null;draw()}};
+$('chk').onclick=()=>check();
+$('undo').onclick=()=>{st.f[st.k].pop();sel=null;clear();draw()};
+$('clr').onclick=()=>{st.f[st.k]=[];st.tries[st.k]=0;if(st.done[st.k]==2)st.done[st.k]=0;sel=null;clear();draw()};
+$('sol').onclick=()=>{st.f[st.k]=S[st.k].need.filter(n=>!n.opt).map(n=>({p:n.p,a:n.v<0?mod(n.a+180):n.a}));check(true)};
+$('out').onclick=e=>{if(e.target.id=='nx'){go(st.k+1);scrollTo(0,0)}};
+const start=o=>{if(!good(o))try{o=JSON.parse(localStorage.getItem('des11-v1'))}catch{}if(good(o))st=o;$('how').open=st.k==0;draw()};
+start();
+}
+</script></body></html>
